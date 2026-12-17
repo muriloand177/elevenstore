@@ -145,7 +145,7 @@
           <button onclick="openModal('modalImportar')" class="bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 border border-teal-500/50 text-teal-600 dark:text-teal-300 font-bold text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1 shadow-sm">
             <span>📥 Importar</span>
           </button>
-          <button onclick="openModal('modalProduto')" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition shadow-md flex items-center gap-1">
+          <button onclick="cadastrarProdutoCompleto()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition shadow-md flex items-center gap-1">
             <span>+ Novo</span>
           </button>
         </div>
@@ -733,6 +733,8 @@
         if (Number(row.custo) > 0) existente.custo = Number(row.custo);
         existente.tabelaId = Number(row.id);
         existente.origem = 'vitrine';
+        if (row.imagem_url !== undefined) existente.imagem_url = row.imagem_url || null;
+        if (row.ativo !== undefined) existente.ativo = !!row.ativo;
         return true;
       }
       // Proteção de colisão: id antigo do JSON (Date.now) é enorme e o da
@@ -746,6 +748,8 @@
         // Mesmo id e mesmo nome: é o mesmo produto, só vincula.
         colisao.tabelaId = Number(row.id);
         colisao.origem = 'vitrine';
+        if (row.imagem_url !== undefined) colisao.imagem_url = row.imagem_url || null;
+        if (row.ativo !== undefined) colisao.ativo = !!row.ativo;
         if (atualizarExistente) {
           colisao.venda = Number(row.venda) || 0;
           colisao.estoque = Number(row.estoque) || 0;
@@ -760,7 +764,9 @@
         nome: row.nome,
         custo: Number(row.custo) || 0,
         venda: Number(row.venda) || 0,
-        estoque: Number(row.estoque) || 0
+        estoque: Number(row.estoque) || 0,
+        imagem_url: row.imagem_url || null,
+        ativo: row.ativo !== false
       });
       return true;
     }
@@ -783,7 +789,7 @@
     async function buscarProdutosTabelaParaSync() {
       if (!supabaseClient) return [];
       const { data, error } = await supabaseClient.from('produtos')
-        .select('id, nome, custo, venda, estoque, ativo');
+        .select('id, nome, custo, venda, estoque, ativo, imagem_url');
       if (error) throw error;
       return data || [];
     }
@@ -1029,18 +1035,31 @@
         return;
       }
       produtos.forEach(p => {
+        const vinculado = p.origem === 'vitrine' || p.tabelaId !== undefined;
+        const foto = p.imagem_url
+          ? `<img src="${escaparHtmlVitrine(p.imagem_url)}" alt="" class="w-16 h-16 rounded-xl object-cover border border-zinc-200 dark:border-zinc-600 shrink-0">`
+          : `<div class="w-16 h-16 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-600 flex items-center justify-center text-2xl shrink-0">🏷️</div>`;
+        const selo = !vinculado
+          ? '<span class="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-600 px-2 py-0.5 rounded-md">Só estoque</span>'
+          : (p.ativo === false
+            ? '<span class="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-600 px-2 py-0.5 rounded-md">Oculto do site</span>'
+            : '<span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-700/60 px-2 py-0.5 rounded-md">No site</span>');
         el.innerHTML += `
           <div class="bg-white dark:bg-zinc-800/90 p-5 rounded-2xl border border-zinc-200 dark:border-zinc-600/70 space-y-3 shadow-sm dark:shadow-md transition-colors">
-            <div class="flex justify-between items-start">
-              <div>
-                <h3 class="font-bold text-zinc-800 dark:text-zinc-100 text-sm">${p.nome}</h3>
+            <div class="flex gap-3.5">
+              ${foto}
+              <div class="min-w-0 flex-1">
+                <div class="flex justify-between items-start gap-2">
+                  <h3 class="font-bold text-zinc-800 dark:text-zinc-100 text-sm">${escaparHtmlVitrine(p.nome)}</h3>
+                  <span class="bg-emerald-50 dark:bg-emerald-950/90 border border-emerald-200 dark:border-emerald-700/60 text-emerald-600 dark:text-emerald-300 font-extrabold text-xs px-3 py-1 rounded-full shrink-0">Qtd: ${Number(p.estoque) || 0}</span>
+                </div>
                 <p class="text-xs text-zinc-500 dark:text-zinc-300 mt-1">Custo: <span class="text-rose-600 dark:text-rose-400 font-semibold">R$ ${Number(p.custo || 0).toFixed(2)}</span> | Venda: <span class="text-emerald-600 dark:text-emerald-400 font-bold">R$ ${Number(p.venda || 0).toFixed(2)}</span></p>
+                <div class="mt-1.5">${selo}</div>
               </div>
-              <span class="bg-emerald-50 dark:bg-emerald-950/90 border border-emerald-200 dark:border-emerald-700/60 text-emerald-600 dark:text-emerald-300 font-extrabold text-xs px-3 py-1 rounded-full">Qtd: ${p.estoque}</span>
             </div>
             <div class="flex justify-between items-center pt-2.5 border-t border-zinc-200 dark:border-zinc-700/60">
               <div class="flex gap-2">
-                <button onclick="abrirEditarProduto(${p.id})" class="text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-bold text-xs px-1">✏️ Editar</button>
+                <button onclick="editarProdutoEstoque(${p.id})" class="text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-bold text-xs px-1">✏️ Editar</button>
                 <button onclick="excluirProduto(${p.id})" class="text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 font-bold text-xs px-1">Excluir</button>
               </div>
               <div class="flex gap-2">
@@ -1051,6 +1070,32 @@
           </div>
         `;
       });
+    }
+
+    // Cadastrar pelo Estoque usa o MESMO formulário completo da Vitrine
+    // (foto, categoria/subcategoria, selos, mostrar no site nascendo ligado).
+    // Ao salvar, o produto entra direto no estoque e na tela de venda.
+    async function cadastrarProdutoCompleto() {
+      trocarAba('abaVitrine');
+      await carregarVitrine();
+      novoProdutoVitrine();
+      document.getElementById('formVitrine').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Editar pelo Estoque: produto da vitrine abre o formulário completo
+    // (foto/preço/estoque refletem nos dois mundos); produto só do estoque
+    // continua no modal simples de sempre.
+    async function editarProdutoEstoque(id) {
+      const p = produtos.find(item => item.id === id);
+      if (!p) return;
+      const tabelaId = p.tabelaId !== undefined && p.tabelaId !== null ? Number(p.tabelaId) : null;
+      if (tabelaId) {
+        trocarAba('abaVitrine');
+        await carregarVitrine();
+        editarProdutoVitrine(tabelaId);
+      } else {
+        abrirEditarProduto(id);
+      }
     }
 
     function renderizarVendas() {
@@ -1227,7 +1272,7 @@
       const p = produtos.find(item => item.id === id);
       const vinculado = p && (p.origem === 'vitrine' || p.tabelaId !== undefined);
       const aviso = vinculado
-        ? 'Excluir este produto do estoque? Ele também sai do site (fica oculto na aba Vitrine, sem apagar o cadastro).'
+        ? 'Remover este produto do estoque? Ele também sai do site na hora. O cadastro fica guardado (oculto) na aba Vitrine, e o histórico de vendas não muda.'
         : 'Excluir este produto?';
       if (confirm(aviso)) {
         produtos = produtos.filter(item => item.id !== id);
@@ -1465,8 +1510,8 @@
     }
 
     // ===== Vitrine do site (tabela produtos + categorias/subcategorias) =====
-    // Tela separada do fluxo JSON da gestão (elevenstore_dados): nada aqui
-    // lê ou grava produtos/vendas/boletos do JSON, nem chama salvarTudo().
+    // Sincronizada com estoque/vendas: salvar aqui reflete na lista JSON
+    // (ver refletirProdutoTabelaNoJson) e vice-versa.
     let vitrineCategorias = [];
     let vitrineSubcategorias = [];
     let vitrineProdutos = [];
@@ -1570,7 +1615,7 @@
         vitrineProdutos = resProdutos.data || [];
         // Garante que produto ativo da vitrine também está no estoque/venda.
         if (mesclarProdutosTabelaNoJson(vitrineProdutos.map(p => ({
-          id: p.id, nome: p.nome, custo: p.custo, venda: p.venda, estoque: p.estoque, ativo: p.ativo
+          id: p.id, nome: p.nome, custo: p.custo, venda: p.venda, estoque: p.estoque, ativo: p.ativo, imagem_url: p.imagem_url
         })))) {
           salvarTudo();
         }
@@ -1740,8 +1785,14 @@
         return;
       }
       produto.ativo = novoEstado;
-      // Mostrar no site também garante o produto no estoque/venda.
-      if (novoEstado && refletirProdutoTabelaNoJson(produto, false)) salvarTudo();
+      // Mostrar no site também garante o produto no estoque/venda;
+      // ocultar atualiza o selo na aba Estoque.
+      if (novoEstado) {
+        if (refletirProdutoTabelaNoJson(produto, false)) salvarTudo();
+      } else {
+        const noJson = encontrarProdutoJsonDaTabela(produto);
+        if (noJson) { noJson.ativo = false; salvarTudo(); }
+      }
       renderizarListaVitrine();
       mostrarMensagemVitrine(novoEstado
         ? 'Pronto! “' + produto.nome + '” já está visível no site.'
@@ -1931,7 +1982,7 @@
           if (produtoExistente) {
             const dadosEdicao = Object.assign({}, dados);
             if (precisaSlugNovo) dadosEdicao.slug = slugTentativa;
-            resultado = await supabaseClient.from('produtos').update(dadosEdicao).eq('id', produtoExistente.id).select('id, nome, custo, venda, estoque, ativo').single();
+            resultado = await supabaseClient.from('produtos').update(dadosEdicao).eq('id', produtoExistente.id).select('id, nome, custo, venda, estoque, ativo, imagem_url').single();
           } else {
             // Esta tela não pede o custo (é a vitrine do site), então o
             // produto novo nasce com custo 0 e estoque mínimo 0 na tabela.
@@ -1939,7 +1990,7 @@
               slug: slugTentativa,
               custo: 0,
               estoque_minimo: 0
-            })).select('id, nome, custo, venda, estoque, ativo').single();
+            })).select('id, nome, custo, venda, estoque, ativo, imagem_url').single();
           }
           if (!resultado.error) {
             salvou = true;
