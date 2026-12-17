@@ -232,10 +232,17 @@
             <p class="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">Preencha só se estiver em oferta: o site mostra o desconto sozinho.</p>
           </div>
         </div>
-        <div>
-          <label for="vitrineEstoque" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Quantidade em estoque</label>
-          <input type="number" id="vitrineEstoque" min="0" step="1" value="0" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
-          <p class="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">O site só mostra “disponível” ou “esgotado”, nunca a quantidade exata.</p>
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label for="vitrineCusto" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Preço de custo (R$)</label>
+            <input type="text" id="vitrineCusto" inputmode="decimal" placeholder="Opcional" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-rose-600 dark:text-rose-400 font-semibold rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+            <p class="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">Só para controle interno: o custo nunca aparece no site.</p>
+          </div>
+          <div>
+            <label for="vitrineEstoque" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Quantidade em estoque</label>
+            <input type="number" id="vitrineEstoque" min="0" step="1" value="0" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+            <p class="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">O site só mostra “disponível” ou “esgotado”, nunca a quantidade exata.</p>
+          </div>
         </div>
         <div>
           <span class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Categoria *</span>
@@ -729,8 +736,8 @@
         existente.nome = row.nome;
         existente.venda = Number(row.venda) || 0;
         existente.estoque = Number(row.estoque) || 0;
-        // A vitrine não pede custo: custo 0 na tabela não apaga o custo da gestão.
-        if (Number(row.custo) > 0) existente.custo = Number(row.custo);
+        // Salvar na vitrine respeita o custo digitado no formulário (inclusive 0).
+        if (row.custo !== undefined && row.custo !== null) existente.custo = Number(row.custo) || 0;
         existente.tabelaId = Number(row.id);
         existente.origem = 'vitrine';
         if (row.imagem_url !== undefined) existente.imagem_url = row.imagem_url || null;
@@ -753,7 +760,7 @@
         if (atualizarExistente) {
           colisao.venda = Number(row.venda) || 0;
           colisao.estoque = Number(row.estoque) || 0;
-          if (Number(row.custo) > 0) colisao.custo = Number(row.custo);
+          if (row.custo !== undefined && row.custo !== null) colisao.custo = Number(row.custo) || 0;
         }
         return true;
       }
@@ -1751,6 +1758,8 @@
       document.getElementById('vitrineVenda').value = Number(produto.venda || 0).toFixed(2).replace('.', ',');
       document.getElementById('vitrinePrecoAntigo').value = (produto.preco_antigo === null || produto.preco_antigo === undefined)
         ? '' : Number(produto.preco_antigo).toFixed(2).replace('.', ',');
+      document.getElementById('vitrineCusto').value = Number(produto.custo) > 0
+        ? Number(produto.custo).toFixed(2).replace('.', ',') : '';
       document.getElementById('vitrineEstoque').value = Number(produto.estoque || 0);
       vitrineCategoriaSelecionada = produto.categoria_id ? Number(produto.categoria_id) : null;
       renderizarCategoriasVitrine();
@@ -1900,6 +1909,8 @@
       const venda = lerPrecoVitrine(document.getElementById('vitrineVenda').value);
       const precoAntigoTexto = document.getElementById('vitrinePrecoAntigo').value.trim();
       const precoAntigo = precoAntigoTexto ? lerPrecoVitrine(precoAntigoTexto) : null;
+      const custoTexto = document.getElementById('vitrineCusto').value.trim();
+      const custo = custoTexto ? lerPrecoVitrine(custoTexto) : 0;
       const estoque = Number(document.getElementById('vitrineEstoque').value);
       const subcategoriaValor = document.getElementById('vitrineSubcategoria').value;
       const arquivoFoto = document.getElementById('vitrineFoto').files[0] || null;
@@ -1917,6 +1928,11 @@
       if (precoAntigoTexto && (precoAntigo === null || Number.isNaN(precoAntigo) || precoAntigo <= venda)) {
         mostrarErroVitrine('O preço antigo precisa ser maior que o preço de venda para virar oferta. Se não estiver em oferta, deixe o preço antigo em branco.');
         document.getElementById('vitrinePrecoAntigo').focus();
+        return;
+      }
+      if (custo === null || Number.isNaN(custo) || custo < 0) {
+        mostrarErroVitrine('Confira o preço de custo: ele precisa ser um valor zero ou maior, por exemplo 450,00. Se não quiser informar, deixe em branco.');
+        document.getElementById('vitrineCusto').focus();
         return;
       }
       if (!Number.isInteger(estoque) || estoque < 0) {
@@ -1961,6 +1977,7 @@
           nome: nome,
           descricao: descricao || null,
           venda: venda,
+          custo: custo,
           preco_antigo: precoAntigo,
           estoque: estoque,
           categoria_id: vitrineCategoriaSelecionada,
@@ -1984,11 +2001,9 @@
             if (precisaSlugNovo) dadosEdicao.slug = slugTentativa;
             resultado = await supabaseClient.from('produtos').update(dadosEdicao).eq('id', produtoExistente.id).select('id, nome, custo, venda, estoque, ativo, imagem_url').single();
           } else {
-            // Esta tela não pede o custo (é a vitrine do site), então o
-            // produto novo nasce com custo 0 e estoque mínimo 0 na tabela.
+            // Custo vem do formulário (opcional, vazio = 0); estoque mínimo nasce 0.
             resultado = await supabaseClient.from('produtos').insert(Object.assign({}, dados, {
               slug: slugTentativa,
-              custo: 0,
               estoque_minimo: 0
             })).select('id, nome, custo, venda, estoque, ativo, imagem_url').single();
           }
