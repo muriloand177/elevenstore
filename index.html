@@ -643,6 +643,16 @@
         console.error('Erro ao sincronizar com nuvem:', err);
         atualizarStatusNuvem('error', 'Erro Nuvem');
       }
+      // Traz para o estoque/vendas os produtos ativos da vitrine que
+      // ainda não estão na lista JSON (ex.: Bullpadel cadastrada na vitrine).
+      try {
+        const rowsTabela = await buscarProdutosTabelaParaSync();
+        if (mesclarProdutosTabelaNoJson(rowsTabela)) {
+          await salvarTudo();
+        }
+      } catch (err) {
+        console.warn('Não consegui sincronizar produtos da vitrine para o estoque:', err);
+      }
       renderizarTudo();
 
       supabaseClient
@@ -653,6 +663,9 @@
             vendas = Array.isArray(payload.new.vendas) ? payload.new.vendas : [];
             boletos = Array.isArray(payload.new.boletos) ? payload.new.boletos : [];
             fechamentosMeses = Array.isArray(payload.new.fechamentos) ? payload.new.fechamentos : [];
+            // Não deixa uma sincronização antiga apagar produto da vitrine
+            // que já tinha entrado no estoque (só reinsere quem falta).
+            mesclarProdutosTabelaNoJson(cacheProdutosTabela);
             renderizarTudo();
           }
         })
@@ -683,6 +696,127 @@
           atualizarStatusNuvem('error', 'Erro ao Salvar');
         }
       }
+    }
+
+    // ===== Sincronização vitrine (tabela produtos) <-> estoque/vendas (JSON) =====
+    // Regra: produto da vitrine entra na lista do estoque com o mesmo id da
+    // tabela e marcação origem:'vitrine' (+ tabelaId). Na carga inicial só
+    // entram os que faltam (e estão ativos no site); produto que já está nos
+    // dois lados NÃO tem estoque sobrescrito na carga, para não desfazer uma
+    // venda recente. Salvar na vitrine atualiza o estoque; vender/ajustar no
+    // estoque atualiza a tabela (e o site) em segundo plano.
+    let idsTabelaConhecidos = new Set();
+    let cacheProdutosTabela = [];
+
+    function normalizarNomeSync(nome) {
+      return String(nome || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function encontrarProdutoJsonDaTabela(row) {
+      return produtos.find(item => Number(item.tabelaId) === Number(row.id))
+        || produtos.find(item => Number(item.id) === Number(row.id) && item.origem === 'vitrine')
+        || null;
+    }
+
+    // Insere/atualiza um produto da tabela na lista JSON. Retorna true se mudou.
+    // atualizarExistente=false (carga inicial): só insere quem falta.
+    function refletirProdutoTabelaNoJson(row, atualizarExistente) {
+      if (!row || row.id === undefined || row.id === null) return false;
+      idsTabelaConhecidos.add(Number(row.id));
+      const existente = encontrarProdutoJsonDaTabela(row);
+      if (existente) {
+        if (!atualizarExistente) return false;
+        existente.nome = row.nome;
+        existente.venda = Number(row.venda) || 0;
+        existente.estoque = Number(row.estoque) || 0;
+        // A vitrine não pede custo: custo 0 na tabela não apaga o custo da gestão.
+        if (Number(row.custo) > 0) existente.custo = Number(row.custo);
+        existente.tabelaId = Number(row.id);
+        existente.origem = 'vitrine';
+        return true;
+      }
+      // Proteção de colisão: id antigo do JSON (Date.now) é enorme e o da
+      // tabela é pequeno, mas se um id coincidir com produto de outro nome,
+      // não sobrescreve: entra com id local negativo e vínculo pelo tabelaId.
+      const colisao = produtos.find(item => Number(item.id) === Number(row.id));
+      const idLocal = (colisao && normalizarNomeSync(colisao.nome) !== normalizarNomeSync(row.nome))
+        ? -Number(row.id)
+        : Number(row.id);
+      if (colisao && idLocal === Number(row.id)) {
+        // Mesmo id e mesmo nome: é o mesmo produto, só vincula.
+        colisao.tabelaId = Number(row.id);
+        colisao.origem = 'vitrine';
+        if (atualizarExistente) {
+          colisao.venda = Number(row.venda) || 0;
+          colisao.estoque = Number(row.estoque) || 0;
+          if (Number(row.custo) > 0) colisao.custo = Number(row.custo);
+        }
+        return true;
+      }
+      produtos.push({
+        id: idLocal,
+        tabelaId: Number(row.id),
+        origem: 'vitrine',
+        nome: row.nome,
+        custo: Number(row.custo) || 0,
+        venda: Number(row.venda) || 0,
+        estoque: Number(row.estoque) || 0
+      });
+      return true;
+    }
+
+    // Carga: inclui na lista JSON os produtos ativos da tabela que faltam
+    // (ex.: cadastrados na vitrine em outro aparelho). Produto oculto do
+    // site não entra sozinho: assim excluir do estoque (que oculta da
+    // vitrine) não faz o produto ressuscitar ao recarregar.
+    function mesclarProdutosTabelaNoJson(rows) {
+      cacheProdutosTabela = Array.isArray(rows) ? rows : [];
+      let mudou = false;
+      cacheProdutosTabela.forEach(row => {
+        idsTabelaConhecidos.add(Number(row.id));
+        if (row.ativo === false) return;
+        if (refletirProdutoTabelaNoJson(row, false)) mudou = true;
+      });
+      return mudou;
+    }
+
+    async function buscarProdutosTabelaParaSync() {
+      if (!supabaseClient) return [];
+      const { data, error } = await supabaseClient.from('produtos')
+        .select('id, nome, custo, venda, estoque, ativo');
+      if (error) throw error;
+      return data || [];
+    }
+
+    // Estoque/venda -> tabela: assíncrono, sem travar a tela e sem erro fatal.
+    function refletirProdutoJsonNaTabela(produto) {
+      if (!supabaseClient || !produto) return;
+      const tabelaId = produto.tabelaId !== undefined && produto.tabelaId !== null
+        ? Number(produto.tabelaId)
+        : (produto.origem === 'vitrine' ? Number(produto.id) : null);
+      if (!tabelaId || !idsTabelaConhecidos.has(tabelaId)) return;
+      supabaseClient.from('produtos').update({
+        nome: produto.nome,
+        custo: Number(produto.custo) || 0,
+        venda: Number(produto.venda) || 0,
+        estoque: Number(produto.estoque) || 0
+      }).eq('id', tabelaId).then(({ error }) => {
+        if (error) console.warn('Não consegui atualizar o produto na vitrine/site:', error.message);
+      }).catch(err => console.warn('Não consegui atualizar o produto na vitrine/site:', err));
+    }
+
+    // Excluir do estoque não apaga da tabela: só oculta do site (ativo=false).
+    // O produto continua na aba Vitrine, onde pode ser reativado/editado.
+    function ocultarProdutoTabela(produto) {
+      if (!supabaseClient || !produto) return;
+      const tabelaId = produto.tabelaId !== undefined && produto.tabelaId !== null
+        ? Number(produto.tabelaId)
+        : (produto.origem === 'vitrine' ? Number(produto.id) : null);
+      if (!tabelaId || !idsTabelaConhecidos.has(tabelaId)) return;
+      supabaseClient.from('produtos').update({ ativo: false }).eq('id', tabelaId)
+        .then(({ error }) => {
+          if (error) console.warn('Não consegui ocultar o produto do site:', error.message);
+        }).catch(err => console.warn('Não consegui ocultar o produto do site:', err));
     }
 
     function atualizarStatusNuvem(status, texto) {
@@ -1084,12 +1218,24 @@
         p.venda = parseFloat(document.getElementById('editVendaProduto').value);
         p.estoque = parseInt(document.getElementById('editEstoqueProduto').value);
         salvarTudo();
+        refletirProdutoJsonNaTabela(p);
         closeModal('modalEditarProduto');
       }
     }
 
-    function excluirProduto(id) { if(confirm('Excluir este produto?')) { produtos = produtos.filter(p => p.id !== id); salvarTudo(); } }
-    function alterarEstoque(id, delta) { const p = produtos.find(item => item.id === id); if (p && p.estoque + delta >= 0) { p.estoque += delta; salvarTudo(); } }
+    function excluirProduto(id) {
+      const p = produtos.find(item => item.id === id);
+      const vinculado = p && (p.origem === 'vitrine' || p.tabelaId !== undefined);
+      const aviso = vinculado
+        ? 'Excluir este produto do estoque? Ele também sai do site (fica oculto na aba Vitrine, sem apagar o cadastro).'
+        : 'Excluir este produto?';
+      if (confirm(aviso)) {
+        produtos = produtos.filter(item => item.id !== id);
+        salvarTudo();
+        if (vinculado) ocultarProdutoTabela(p);
+      }
+    }
+    function alterarEstoque(id, delta) { const p = produtos.find(item => item.id === id); if (p && p.estoque + delta >= 0) { p.estoque += delta; salvarTudo(); refletirProdutoJsonNaTabela(p); } }
 
     function abrirModalVenda() {
       const select = document.getElementById('selectProdutoVenda');
@@ -1132,7 +1278,7 @@
           dataIso: agora.toISOString(), 
           dataStr: agora.toLocaleDateString('pt-BR') 
         });
-        salvarTudo(); closeModal('modalVenda'); e.target.reset();
+        salvarTudo(); refletirProdutoJsonNaTabela(p); closeModal('modalVenda'); e.target.reset();
       } else { alert('Estoque insuficiente!'); }
     }
 
@@ -1165,8 +1311,10 @@
     function excluirVenda(id) {
       if(confirm('Cancelar esta venda?')) {
         const v = vendas.find(item => item.id === id);
-        if(v) { const p = produtos.find(item => item.id === v.produtoId); if(p) p.estoque += v.qtd; }
+        let produtoDevolvido = null;
+        if(v) { const p = produtos.find(item => item.id === v.produtoId); if(p) { p.estoque += v.qtd; produtoDevolvido = p; } }
         vendas = vendas.filter(item => item.id !== id); salvarTudo();
+        if (produtoDevolvido) refletirProdutoJsonNaTabela(produtoDevolvido);
       }
     }
 
@@ -1194,6 +1342,7 @@
 
         let adicionados = 0;
         let atualizados = 0;
+        const produtosImportadosAtualizados = [];
         let cabecalhoEncontrado = false;
         let idxNome = -1, idxEstoque = -1, idxCusto = -1, idxPreco = -1;
 
@@ -1257,6 +1406,7 @@
                   prodExistente.estoque = estoque;
                   if (custo > 0) prodExistente.custo = custo;
                   if (preco > 0) prodExistente.venda = preco;
+                  produtosImportadosAtualizados.push(prodExistente);
                   atualizados++;
                 } else {
                   produtos.push({
@@ -1280,6 +1430,7 @@
         }
 
         salvarTudo();
+        produtosImportadosAtualizados.forEach(p => refletirProdutoJsonNaTabela(p));
         closeModal('modalImportar');
         fileInput.value = '';
         alert(`Importação da planilha concluída!\nNovos produtos: ${adicionados}\nProdutos atualizados: ${atualizados}`);
@@ -1408,7 +1559,7 @@
           supabaseClient.from('categorias').select('id, nome, slug, ordem').eq('ativo', true).order('ordem', { ascending: true }),
           supabaseClient.from('subcategorias').select('id, categoria_id, nome, slug, ordem').eq('ativo', true).order('ordem', { ascending: true }),
           supabaseClient.from('produtos')
-            .select('id, nome, slug, descricao, venda, preco_antigo, estoque, categoria_id, subcategoria_id, selo_lancamento, selo_destaque, imagem_url, ativo, criado_em')
+            .select('id, nome, slug, descricao, custo, venda, preco_antigo, estoque, categoria_id, subcategoria_id, selo_lancamento, selo_destaque, imagem_url, ativo, criado_em')
             .order('criado_em', { ascending: false })
         ]);
         if (resCategorias.error) throw resCategorias.error;
@@ -1417,6 +1568,12 @@
         vitrineCategorias = resCategorias.data || [];
         vitrineSubcategorias = resSubcategorias.data || [];
         vitrineProdutos = resProdutos.data || [];
+        // Garante que produto ativo da vitrine também está no estoque/venda.
+        if (mesclarProdutosTabelaNoJson(vitrineProdutos.map(p => ({
+          id: p.id, nome: p.nome, custo: p.custo, venda: p.venda, estoque: p.estoque, ativo: p.ativo
+        })))) {
+          salvarTudo();
+        }
         renderizarCategoriasVitrine();
         renderizarSubcategoriasVitrine();
         renderizarListaVitrine();
@@ -1583,6 +1740,8 @@
         return;
       }
       produto.ativo = novoEstado;
+      // Mostrar no site também garante o produto no estoque/venda.
+      if (novoEstado && refletirProdutoTabelaNoJson(produto, false)) salvarTudo();
       renderizarListaVitrine();
       mostrarMensagemVitrine(novoEstado
         ? 'Pronto! “' + produto.nome + '” já está visível no site.'
@@ -1765,13 +1924,14 @@
         // tenta de novo com sufixo: nome, nome-2, nome-3...
         let ultimoErro = null;
         let salvou = false;
+        let produtoSalvoTabela = null;
         for (let tentativa = 0; tentativa < 6 && !salvou; tentativa++) {
           const slugTentativa = tentativa === 0 ? slugBase : slugBase + '-' + (tentativa + 1);
           let resultado;
           if (produtoExistente) {
             const dadosEdicao = Object.assign({}, dados);
             if (precisaSlugNovo) dadosEdicao.slug = slugTentativa;
-            resultado = await supabaseClient.from('produtos').update(dadosEdicao).eq('id', produtoExistente.id);
+            resultado = await supabaseClient.from('produtos').update(dadosEdicao).eq('id', produtoExistente.id).select('id, nome, custo, venda, estoque, ativo').single();
           } else {
             // Esta tela não pede o custo (é a vitrine do site), então o
             // produto novo nasce com custo 0 e estoque mínimo 0 na tabela.
@@ -1779,10 +1939,11 @@
               slug: slugTentativa,
               custo: 0,
               estoque_minimo: 0
-            }));
+            })).select('id, nome, custo, venda, estoque, ativo').single();
           }
           if (!resultado.error) {
             salvou = true;
+            produtoSalvoTabela = resultado.data || null;
           } else if (precisaSlugNovo && String(resultado.error.code) === '23505') {
             ultimoErro = resultado.error;
           } else {
@@ -1792,6 +1953,10 @@
         if (!salvou) throw ultimoErro || new Error('slug-duplicado');
 
         const estavaAtivo = dados.ativo;
+        // Reflete no estoque e na tela de venda (mesmo id da tabela).
+        if (produtoSalvoTabela && refletirProdutoTabelaNoJson(produtoSalvoTabela, true)) {
+          await salvarTudo();
+        }
         await carregarVitrine();
         novoProdutoVitrine();
         mostrarMensagemVitrine(estavaAtivo
