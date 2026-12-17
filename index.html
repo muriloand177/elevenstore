@@ -192,6 +192,114 @@
       <div id="listaBoletos" class="space-y-3.5"></div>
     </div>
 
+
+    <div id="abaVitrine" class="space-y-5 hidden">
+      <div class="flex justify-between items-center px-1">
+        <div>
+          <h2 class="text-lg font-extrabold text-zinc-900 dark:text-white">Vitrine do site</h2>
+          <p class="text-xs text-zinc-500 dark:text-zinc-300">Produtos que aparecem na loja online</p>
+        </div>
+        <button type="button" onclick="novoProdutoVitrine()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition shadow-md flex items-center gap-1">
+          <span>+ Novo produto</span>
+        </button>
+      </div>
+
+      <p class="text-xs text-zinc-500 dark:text-zinc-300 bg-white dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-600/70 rounded-2xl p-4 leading-relaxed">
+        Cadastre aqui os produtos da vitrine. Só aparece no site o produto com o interruptor
+        <b class="text-zinc-800 dark:text-white">“Mostrar no site?”</b> ligado. Esta tela não altera
+        as vendas, os fiados nem os boletos da gestão.
+      </p>
+
+      <form id="formVitrine" onsubmit="salvarProdutoVitrine(event)" class="bg-white dark:bg-zinc-800/90 p-5 rounded-2xl border border-zinc-200 dark:border-zinc-600/70 shadow-sm dark:shadow-md space-y-4 transition-colors">
+        <h3 id="tituloFormVitrine" class="text-sm font-extrabold text-zinc-900 dark:text-white">Cadastrar produto da vitrine</h3>
+        <input type="hidden" id="vitrineId">
+        <div>
+          <label for="vitrineNome" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Nome do produto *</label>
+          <input type="text" id="vitrineNome" placeholder="Ex: Raquete de Padel Bullpadel Vertex" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+        </div>
+        <div>
+          <label for="vitrineDescricao" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Descrição</label>
+          <textarea id="vitrineDescricao" rows="3" placeholder="Conte um pouco sobre o produto: material, tamanho, para quem é indicado..." class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label for="vitrineVenda" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Preço de venda (R$) *</label>
+            <input type="text" id="vitrineVenda" inputmode="decimal" placeholder="Ex: 899,90" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-emerald-600 dark:text-emerald-400 font-bold rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+          </div>
+          <div>
+            <label for="vitrinePrecoAntigo" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Preço antigo (R$)</label>
+            <input type="text" id="vitrinePrecoAntigo" inputmode="decimal" placeholder="Opcional" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+            <p class="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">Preencha só se estiver em oferta: o site mostra o desconto sozinho.</p>
+          </div>
+        </div>
+        <div>
+          <label for="vitrineEstoque" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Quantidade em estoque</label>
+          <input type="number" id="vitrineEstoque" min="0" step="1" value="0" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+          <p class="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">O site só mostra “disponível” ou “esgotado”, nunca a quantidade exata.</p>
+        </div>
+        <div>
+          <span class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Categoria *</span>
+          <div id="vitrineCategorias" class="flex flex-wrap gap-2">
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Carregando categorias...</p>
+          </div>
+        </div>
+        <div>
+          <label for="vitrineSubcategoria" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Subcategoria</label>
+          <select id="vitrineSubcategoria" disabled class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition disabled:opacity-60">
+            <option value="">Escolha primeiro a categoria</option>
+          </select>
+        </div>
+        <div class="space-y-2.5">
+          <label class="flex items-center justify-between gap-3 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 rounded-xl p-3.5 cursor-pointer">
+            <span>
+              <span class="block text-sm font-bold text-zinc-800 dark:text-zinc-100">É lançamento?</span>
+              <span class="block text-[11px] text-zinc-500 dark:text-zinc-400">Ganha o selo “Lançamento” no site.</span>
+            </span>
+            <input type="checkbox" id="vitrineLancamento" class="peer sr-only">
+            <span class="relative w-11 h-6 shrink-0 rounded-full bg-zinc-300 dark:bg-zinc-600 transition peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5"></span>
+          </label>
+          <label class="flex items-center justify-between gap-3 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 rounded-xl p-3.5 cursor-pointer">
+            <span>
+              <span class="block text-sm font-bold text-zinc-800 dark:text-zinc-100">Destacar (mais vendidos)?</span>
+              <span class="block text-[11px] text-zinc-500 dark:text-zinc-400">Entra na parte de destaques do site.</span>
+            </span>
+            <input type="checkbox" id="vitrineDestaque" class="peer sr-only">
+            <span class="relative w-11 h-6 shrink-0 rounded-full bg-zinc-300 dark:bg-zinc-600 transition peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5"></span>
+          </label>
+          <label class="flex items-center justify-between gap-3 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 rounded-xl p-3.5 cursor-pointer">
+            <span>
+              <span class="block text-sm font-bold text-zinc-800 dark:text-zinc-100">Mostrar no site?</span>
+              <span class="block text-[11px] text-zinc-500 dark:text-zinc-400">Desligado, o produto fica guardado e ninguém vê.</span>
+            </span>
+            <input type="checkbox" id="vitrineAtivo" class="peer sr-only">
+            <span class="relative w-11 h-6 shrink-0 rounded-full bg-zinc-300 dark:bg-zinc-600 transition peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5"></span>
+          </label>
+        </div>
+        <div>
+          <label for="vitrineFoto" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Foto do produto</label>
+          <input type="file" id="vitrineFoto" accept="image/jpeg,image/png,image/webp,image/avif" onchange="mostrarPreviewFotoVitrine(event)" class="block w-full text-xs text-zinc-500 dark:text-zinc-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 dark:file:bg-emerald-900/80 file:text-emerald-700 dark:file:text-emerald-300 hover:file:bg-emerald-100 dark:hover:file:bg-emerald-800 cursor-pointer transition">
+          <p class="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">Pode escolher a foto direto do celular: ela é reduzida automaticamente antes de enviar.</p>
+          <div id="vitrineFotoPreviewWrap" class="hidden mt-3">
+            <img id="vitrineFotoPreview" alt="Pré-visualização da foto do produto" class="w-full max-h-56 object-cover rounded-2xl border border-zinc-200 dark:border-zinc-600">
+            <button type="button" onclick="removerFotoVitrine()" class="text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 font-bold text-xs mt-2">Remover foto</button>
+          </div>
+        </div>
+        <div id="vitrineErro" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/60 rounded-xl p-3.5"></div>
+        <div id="vitrineMensagem" class="hidden text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 rounded-xl p-3.5"></div>
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" id="btnCancelarEdicaoVitrine" onclick="novoProdutoVitrine()" class="hidden w-1/2 bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold py-3.5 rounded-xl text-xs transition">Cancelar edição</button>
+          <button type="submit" id="btnSalvarVitrine" class="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold py-3.5 rounded-xl text-xs shadow-md transition disabled:opacity-60">Salvar produto</button>
+        </div>
+      </form>
+
+      <div>
+        <h3 class="text-xs font-bold text-zinc-500 dark:text-zinc-300 tracking-wider uppercase mb-3 px-1">Produtos cadastrados</h3>
+        <div id="listaVitrine" class="space-y-3.5">
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 px-1">Carregando produtos...</p>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <nav class="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-zinc-800/95 backdrop-blur-lg border-t border-zinc-200 dark:border-zinc-600/80 py-3 px-3 flex justify-around max-w-md mx-auto z-20 transition-colors">
@@ -206,6 +314,10 @@
     <button id="btnAbaEstoque" onclick="trocarAba('abaEstoque')" class="flex flex-col items-center text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 text-[10px] transition gap-1">
       <span class="text-base">📦</span>
       <span>Estoque</span>
+    </button>
+    <button id="btnAbaVitrine" onclick="trocarAba('abaVitrine')" class="flex flex-col items-center text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 text-[10px] transition gap-1">
+      <span class="text-base">🏪</span>
+      <span>Vitrine</span>
     </button>
     <button id="btnAbaFiados" onclick="trocarAba('abaFiados')" class="flex flex-col items-center text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 text-[10px] transition gap-1">
       <span class="text-base">📋</span>
@@ -1189,15 +1301,512 @@
     function closeModal(id) { document.getElementById(id).classList.remove('flex'); document.getElementById(id).classList.add('hidden'); }
 
     function trocarAba(abaId) {
-      ['abaResumo', 'abaEstoque', 'abaVendas', 'abaFiados', 'abaBoletos'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['abaResumo', 'abaEstoque', 'abaVendas', 'abaFiados', 'abaBoletos', 'abaVitrine'].forEach(id => document.getElementById(id).classList.add('hidden'));
       document.getElementById(abaId).classList.remove('hidden');
-      const abasMap = { 'abaResumo': 'btnAbaResumo', 'abaVendas': 'btnAbaVendas', 'abaEstoque': 'btnAbaEstoque', 'abaFiados': 'btnAbaFiados', 'abaBoletos': 'btnAbaBoletos' };
+      const abasMap = { 'abaResumo': 'btnAbaResumo', 'abaVendas': 'btnAbaVendas', 'abaEstoque': 'btnAbaEstoque', 'abaFiados': 'btnAbaFiados', 'abaBoletos': 'btnAbaBoletos', 'abaVitrine': 'btnAbaVitrine' };
       
       const classeInativa = 'flex flex-col items-center text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 text-[10px] transition gap-1';
       const classeAtiva = 'flex flex-col items-center text-emerald-600 dark:text-emerald-400 font-bold text-[10px] gap-1';
       
       Object.values(abasMap).forEach(btnId => document.getElementById(btnId).className = classeInativa);
       document.getElementById(abasMap[abaId]).className = classeAtiva;
+      if (abaId === 'abaVitrine') carregarVitrine();
+    }
+
+    // ===== Vitrine do site (tabela produtos + categorias/subcategorias) =====
+    // Tela separada do fluxo JSON da gestão (elevenstore_dados): nada aqui
+    // lê ou grava produtos/vendas/boletos do JSON, nem chama salvarTudo().
+    let vitrineCategorias = [];
+    let vitrineSubcategorias = [];
+    let vitrineProdutos = [];
+    let vitrineCategoriaSelecionada = null;
+    let vitrineFotoAtualUrl = null;
+    let vitrineFotoRemovida = false;
+    let vitrineSalvando = false;
+
+    function escaparHtmlVitrine(valor) {
+      return String(valor === null || valor === undefined ? '' : valor)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatarPrecoVitrine(valor) {
+      return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // Aceita "899,90", "1.299,90", "899.90" e "899".
+    function lerPrecoVitrine(texto) {
+      let limpo = String(texto || '').trim().replace(/R\$/gi, '').replace(/\s/g, '');
+      if (!limpo) return null;
+      if (limpo.includes(',') && limpo.includes('.')) {
+        limpo = limpo.replace(/\./g, '').replace(',', '.');
+      } else if (limpo.includes(',')) {
+        limpo = limpo.replace(',', '.');
+      }
+      const numero = Number(limpo);
+      return Number.isFinite(numero) ? numero : NaN;
+    }
+
+    function gerarSlugVitrine(nome) {
+      const slug = String(nome || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 80)
+        .replace(/-+$/g, '');
+      return slug || 'produto';
+    }
+
+    function mostrarErroVitrine(mensagem) {
+      const el = document.getElementById('vitrineErro');
+      el.innerText = mensagem;
+      el.classList.remove('hidden');
+      document.getElementById('vitrineMensagem').classList.add('hidden');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function mostrarMensagemVitrine(mensagem) {
+      const el = document.getElementById('vitrineMensagem');
+      el.innerText = mensagem;
+      el.classList.remove('hidden');
+      document.getElementById('vitrineErro').classList.add('hidden');
+    }
+
+    function limparAvisosVitrine() {
+      document.getElementById('vitrineErro').classList.add('hidden');
+      document.getElementById('vitrineMensagem').classList.add('hidden');
+    }
+
+    function mensagemErroSupabaseVitrine(error, acao) {
+      console.error('Erro na vitrine (' + acao + '):', error);
+      const codigo = error && error.code ? String(error.code) : '';
+      const texto = (error && error.message ? error.message : '').toLowerCase();
+      if (codigo === '42501' || texto.includes('jwt') || texto.includes('row-level security')) {
+        return 'Sua sessão pode ter expirado. Saia da conta, entre de novo e tente outra vez.';
+      }
+      if (codigo === '23514' && texto.includes('preco_antigo')) {
+        return 'O preço antigo precisa ser maior que o preço de venda para virar oferta.';
+      }
+      if (texto.includes('failed to fetch') || texto.includes('network')) {
+        return 'Sem conexão com a internet no momento. Confira a conexão e tente de novo — nada do que você preencheu foi perdido.';
+      }
+      return 'Não consegui ' + acao + ' agora. Tente de novo em instantes — nada do que você preencheu foi perdido.';
+    }
+
+    async function carregarVitrine() {
+      if (!supabaseClient) {
+        mostrarErroVitrine('A conexão com o banco de dados não está disponível. Recarregue a página e tente de novo.');
+        return;
+      }
+      try {
+        const [resCategorias, resSubcategorias, resProdutos] = await Promise.all([
+          supabaseClient.from('categorias').select('id, nome, slug, ordem').eq('ativo', true).order('ordem', { ascending: true }),
+          supabaseClient.from('subcategorias').select('id, categoria_id, nome, slug, ordem').eq('ativo', true).order('ordem', { ascending: true }),
+          supabaseClient.from('produtos')
+            .select('id, nome, slug, descricao, venda, preco_antigo, estoque, categoria_id, subcategoria_id, selo_lancamento, selo_destaque, imagem_url, ativo, criado_em')
+            .order('criado_em', { ascending: false })
+        ]);
+        if (resCategorias.error) throw resCategorias.error;
+        if (resSubcategorias.error) throw resSubcategorias.error;
+        if (resProdutos.error) throw resProdutos.error;
+        vitrineCategorias = resCategorias.data || [];
+        vitrineSubcategorias = resSubcategorias.data || [];
+        vitrineProdutos = resProdutos.data || [];
+        renderizarCategoriasVitrine();
+        renderizarSubcategoriasVitrine();
+        renderizarListaVitrine();
+      } catch (error) {
+        mostrarErroVitrine(mensagemErroSupabaseVitrine(error, 'carregar a vitrine'));
+        document.getElementById('listaVitrine').innerHTML = '<p class="text-xs text-zinc-500 dark:text-zinc-400 px-1">Não foi possível carregar os produtos. Saia e entre na aba de novo para tentar outra vez.</p>';
+      }
+    }
+
+    function renderizarCategoriasVitrine() {
+      const el = document.getElementById('vitrineCategorias');
+      if (vitrineCategorias.length === 0) {
+        el.innerHTML = '<p class="text-xs text-zinc-500 dark:text-zinc-400">Nenhuma categoria encontrada. Avise o Murilo para conferir o cadastro de categorias.</p>';
+        return;
+      }
+      const classeBase = 'px-3.5 py-2 rounded-xl text-xs font-bold border transition ';
+      el.innerHTML = vitrineCategorias.map(categoria => {
+        const selecionada = Number(categoria.id) === Number(vitrineCategoriaSelecionada);
+        const classe = selecionada
+          ? classeBase + 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white border-transparent shadow-md'
+          : classeBase + 'bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-600 hover:border-emerald-500';
+        return '<button type="button" onclick="selecionarCategoriaVitrine(' + Number(categoria.id) + ')" class="' + classe + '">' + escaparHtmlVitrine(categoria.nome) + '</button>';
+      }).join('');
+    }
+
+    function selecionarCategoriaVitrine(categoriaId) {
+      vitrineCategoriaSelecionada = Number(categoriaId);
+      renderizarCategoriasVitrine();
+      renderizarSubcategoriasVitrine();
+    }
+
+    function renderizarSubcategoriasVitrine(subcategoriaSelecionada) {
+      const select = document.getElementById('vitrineSubcategoria');
+      const valorAtual = subcategoriaSelecionada !== undefined ? subcategoriaSelecionada : select.value;
+      if (!vitrineCategoriaSelecionada) {
+        select.innerHTML = '<option value="">Escolha primeiro a categoria</option>';
+        select.disabled = true;
+        return;
+      }
+      const opcoes = vitrineSubcategorias.filter(sub => Number(sub.categoria_id) === Number(vitrineCategoriaSelecionada));
+      select.innerHTML = '<option value="">Sem subcategoria</option>' + opcoes.map(sub =>
+        '<option value="' + Number(sub.id) + '">' + escaparHtmlVitrine(sub.nome) + '</option>'
+      ).join('');
+      select.disabled = false;
+      if (valorAtual && opcoes.some(sub => Number(sub.id) === Number(valorAtual))) {
+        select.value = String(valorAtual);
+      } else {
+        select.value = '';
+      }
+    }
+
+    function nomeCategoriaVitrine(categoriaId) {
+      const categoria = vitrineCategorias.find(item => Number(item.id) === Number(categoriaId));
+      return categoria ? categoria.nome : '';
+    }
+
+    function nomeSubcategoriaVitrine(subcategoriaId) {
+      const sub = vitrineSubcategorias.find(item => Number(item.id) === Number(subcategoriaId));
+      return sub ? sub.nome : '';
+    }
+
+    function renderizarListaVitrine() {
+      const el = document.getElementById('listaVitrine');
+      if (vitrineProdutos.length === 0) {
+        el.innerHTML = '<div class="text-center py-12 bg-zinc-50 dark:bg-zinc-800/80 rounded-3xl border border-dashed border-zinc-300 dark:border-zinc-600 p-6"><span class="text-3xl">🏪</span><p class="text-sm font-bold text-zinc-700 dark:text-zinc-200 mt-2">Nenhum produto na vitrine ainda</p><p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Preencha o formulário acima para cadastrar o primeiro.</p></div>';
+        return;
+      }
+      el.innerHTML = vitrineProdutos.map(produto => {
+        const id = Number(produto.id);
+        const categoria = nomeCategoriaVitrine(produto.categoria_id);
+        const subcategoria = nomeSubcategoriaVitrine(produto.subcategoria_id);
+        const caminho = [categoria, subcategoria].filter(Boolean).join(' › ');
+        const emOferta = produto.preco_antigo !== null && produto.preco_antigo !== undefined && Number(produto.preco_antigo) > Number(produto.venda);
+        const foto = produto.imagem_url
+          ? '<img src="' + escaparHtmlVitrine(produto.imagem_url) + '" alt="" class="w-16 h-16 rounded-xl object-cover border border-zinc-200 dark:border-zinc-600 shrink-0">'
+          : '<div class="w-16 h-16 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-600 flex items-center justify-center text-2xl shrink-0">🏷️</div>';
+        const selos = [
+          produto.ativo
+            ? '<span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-700/60 px-2 py-0.5 rounded-md">No site</span>'
+            : '<span class="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-600 px-2 py-0.5 rounded-md">Oculto do site</span>',
+          produto.selo_lancamento ? '<span class="text-[10px] font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950 border border-teal-200 dark:border-teal-700/60 px-2 py-0.5 rounded-md">Lançamento</span>' : '',
+          produto.selo_destaque ? '<span class="text-[10px] font-bold text-orange-700 dark:text-orange-300 bg-orange-50 dark:bg-orange-950 border border-orange-200 dark:border-orange-700/60 px-2 py-0.5 rounded-md">Destaque</span>' : '',
+          emOferta ? '<span class="text-[10px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950 border border-rose-200 dark:border-rose-700/60 px-2 py-0.5 rounded-md">Oferta</span>' : ''
+        ].join(' ');
+        return '<div class="bg-white dark:bg-zinc-800/90 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-600/70 shadow-sm dark:shadow-md transition-colors">' +
+          '<div class="flex gap-3.5">' + foto +
+            '<div class="min-w-0 flex-1">' +
+              '<h4 class="font-bold text-zinc-800 dark:text-zinc-100 text-sm truncate">' + escaparHtmlVitrine(produto.nome) + '</h4>' +
+              (caminho ? '<p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">' + escaparHtmlVitrine(caminho) + '</p>' : '') +
+              '<p class="text-sm mt-1">' +
+                (emOferta ? '<span class="text-zinc-400 dark:text-zinc-500 line-through text-xs mr-1.5">' + formatarPrecoVitrine(produto.preco_antigo) + '</span>' : '') +
+                '<span class="text-emerald-600 dark:text-emerald-400 font-extrabold">' + formatarPrecoVitrine(produto.venda) + '</span>' +
+                '<span class="text-[11px] text-zinc-500 dark:text-zinc-400 ml-2">Estoque: ' + Number(produto.estoque || 0) + '</span>' +
+              '</p>' +
+              '<div class="flex flex-wrap gap-1.5 mt-2">' + selos + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex justify-between items-center pt-3 mt-3 border-t border-zinc-200 dark:border-zinc-700/60">' +
+            '<button type="button" onclick="editarProdutoVitrine(' + id + ')" class="text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-bold text-xs px-1">✏️ Editar</button>' +
+            '<button type="button" onclick="alternarAtivoVitrine(' + id + ')" class="text-xs font-bold px-3.5 py-1.5 rounded-xl transition ' + (produto.ativo ? 'bg-zinc-100 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-500/60' : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60') + '">' + (produto.ativo ? 'Ocultar do site' : 'Mostrar no site') + '</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function novoProdutoVitrine() {
+      document.getElementById('formVitrine').reset();
+      document.getElementById('vitrineId').value = '';
+      document.getElementById('vitrineEstoque').value = '0';
+      document.getElementById('tituloFormVitrine').innerText = 'Cadastrar produto da vitrine';
+      document.getElementById('btnCancelarEdicaoVitrine').classList.add('hidden');
+      vitrineCategoriaSelecionada = null;
+      vitrineFotoAtualUrl = null;
+      vitrineFotoRemovida = false;
+      document.getElementById('vitrineFotoPreviewWrap').classList.add('hidden');
+      document.getElementById('vitrineFotoPreview').removeAttribute('src');
+      renderizarCategoriasVitrine();
+      renderizarSubcategoriasVitrine('');
+      limparAvisosVitrine();
+      document.getElementById('formVitrine').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function editarProdutoVitrine(id) {
+      const produto = vitrineProdutos.find(item => Number(item.id) === Number(id));
+      if (!produto) return;
+      document.getElementById('vitrineId').value = produto.id;
+      document.getElementById('vitrineNome').value = produto.nome || '';
+      document.getElementById('vitrineDescricao').value = produto.descricao || '';
+      document.getElementById('vitrineVenda').value = Number(produto.venda || 0).toFixed(2).replace('.', ',');
+      document.getElementById('vitrinePrecoAntigo').value = (produto.preco_antigo === null || produto.preco_antigo === undefined)
+        ? '' : Number(produto.preco_antigo).toFixed(2).replace('.', ',');
+      document.getElementById('vitrineEstoque').value = Number(produto.estoque || 0);
+      vitrineCategoriaSelecionada = produto.categoria_id ? Number(produto.categoria_id) : null;
+      renderizarCategoriasVitrine();
+      renderizarSubcategoriasVitrine(produto.subcategoria_id || '');
+      document.getElementById('vitrineLancamento').checked = !!produto.selo_lancamento;
+      document.getElementById('vitrineDestaque').checked = !!produto.selo_destaque;
+      document.getElementById('vitrineAtivo').checked = !!produto.ativo;
+      document.getElementById('vitrineFoto').value = '';
+      vitrineFotoAtualUrl = produto.imagem_url || null;
+      vitrineFotoRemovida = false;
+      if (vitrineFotoAtualUrl) {
+        document.getElementById('vitrineFotoPreview').src = vitrineFotoAtualUrl;
+        document.getElementById('vitrineFotoPreviewWrap').classList.remove('hidden');
+      } else {
+        document.getElementById('vitrineFotoPreviewWrap').classList.add('hidden');
+        document.getElementById('vitrineFotoPreview').removeAttribute('src');
+      }
+      document.getElementById('tituloFormVitrine').innerText = 'Editar produto da vitrine';
+      document.getElementById('btnCancelarEdicaoVitrine').classList.remove('hidden');
+      limparAvisosVitrine();
+      document.getElementById('formVitrine').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('vitrineNome').focus();
+    }
+
+    async function alternarAtivoVitrine(id) {
+      const produto = vitrineProdutos.find(item => Number(item.id) === Number(id));
+      if (!produto || !supabaseClient) return;
+      const novoEstado = !produto.ativo;
+      const { error } = await supabaseClient.from('produtos').update({ ativo: novoEstado }).eq('id', produto.id);
+      if (error) {
+        mostrarErroVitrine(mensagemErroSupabaseVitrine(error, novoEstado ? 'mostrar o produto no site' : 'ocultar o produto do site'));
+        return;
+      }
+      produto.ativo = novoEstado;
+      renderizarListaVitrine();
+      mostrarMensagemVitrine(novoEstado
+        ? 'Pronto! “' + produto.nome + '” já está visível no site.'
+        : 'Pronto! “' + produto.nome + '” foi ocultado do site.');
+    }
+
+    function mostrarPreviewFotoVitrine(event) {
+      const arquivo = event.target.files && event.target.files[0];
+      if (!arquivo) return;
+      if (!arquivo.type || !arquivo.type.startsWith('image/')) {
+        event.target.value = '';
+        mostrarErroVitrine('Esse arquivo não é uma foto. Escolha uma imagem (JPG, PNG, WebP ou AVIF).');
+        return;
+      }
+      limparAvisosVitrine();
+      vitrineFotoRemovida = false;
+      const url = URL.createObjectURL(arquivo);
+      const img = document.getElementById('vitrineFotoPreview');
+      img.onload = function () { URL.revokeObjectURL(url); };
+      img.src = url;
+      document.getElementById('vitrineFotoPreviewWrap').classList.remove('hidden');
+    }
+
+    function removerFotoVitrine() {
+      document.getElementById('vitrineFoto').value = '';
+      document.getElementById('vitrineFotoPreviewWrap').classList.add('hidden');
+      document.getElementById('vitrineFotoPreview').removeAttribute('src');
+      vitrineFotoAtualUrl = null;
+      vitrineFotoRemovida = true;
+    }
+
+    // Reduz a foto no próprio navegador (máx. 1200px, qualidade 0,82)
+    // antes do upload, para foto de celular não estourar o limite do bucket.
+    async function redimensionarFotoVitrine(arquivo) {
+      let bitmap = null;
+      try {
+        bitmap = await createImageBitmap(arquivo, { imageOrientation: 'from-image' });
+      } catch (e) {
+        try {
+          bitmap = await createImageBitmap(arquivo);
+        } catch (e2) {
+          bitmap = null;
+        }
+      }
+      let larguraOrigem;
+      let alturaOrigem;
+      let fonte = bitmap;
+      if (bitmap) {
+        larguraOrigem = bitmap.width;
+        alturaOrigem = bitmap.height;
+      } else {
+        fonte = await new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(arquivo);
+          const img = new Image();
+          img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('foto-invalida')); };
+          img.src = url;
+        });
+        larguraOrigem = fonte.naturalWidth;
+        alturaOrigem = fonte.naturalHeight;
+      }
+      const limite = 1200;
+      const escala = Math.min(1, limite / Math.max(larguraOrigem, alturaOrigem));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(larguraOrigem * escala));
+      canvas.height = Math.max(1, Math.round(alturaOrigem * escala));
+      const contexto = canvas.getContext('2d');
+      contexto.fillStyle = '#ffffff';
+      contexto.fillRect(0, 0, canvas.width, canvas.height);
+      contexto.drawImage(fonte, 0, 0, canvas.width, canvas.height);
+      if (bitmap && bitmap.close) bitmap.close();
+      let blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.82));
+      if (!blob || blob.type !== 'image/webp') {
+        blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+      }
+      if (!blob) throw new Error('foto-invalida');
+      return {
+        blob: blob,
+        extensao: blob.type === 'image/webp' ? 'webp' : 'jpg',
+        contentType: blob.type
+      };
+    }
+
+    async function enviarFotoVitrine(arquivo, slugBase) {
+      const foto = await redimensionarFotoVitrine(arquivo);
+      const caminho = 'vitrine/' + Date.now() + '-' + slugBase + '.' + foto.extensao;
+      const { error } = await supabaseClient.storage
+        .from('produtos-imagens')
+        .upload(caminho, foto.blob, { contentType: foto.contentType, upsert: false });
+      if (error) throw error;
+      const { data } = supabaseClient.storage.from('produtos-imagens').getPublicUrl(caminho);
+      return { url: data.publicUrl, caminho: caminho };
+    }
+
+    async function salvarProdutoVitrine(event) {
+      event.preventDefault();
+      if (vitrineSalvando) return;
+      if (!supabaseClient) {
+        mostrarErroVitrine('A conexão com o banco de dados não está disponível. Recarregue a página e tente de novo.');
+        return;
+      }
+      const idEdicao = document.getElementById('vitrineId').value;
+      const nome = document.getElementById('vitrineNome').value.trim();
+      const descricao = document.getElementById('vitrineDescricao').value.trim();
+      const venda = lerPrecoVitrine(document.getElementById('vitrineVenda').value);
+      const precoAntigoTexto = document.getElementById('vitrinePrecoAntigo').value.trim();
+      const precoAntigo = precoAntigoTexto ? lerPrecoVitrine(precoAntigoTexto) : null;
+      const estoque = Number(document.getElementById('vitrineEstoque').value);
+      const subcategoriaValor = document.getElementById('vitrineSubcategoria').value;
+      const arquivoFoto = document.getElementById('vitrineFoto').files[0] || null;
+
+      if (!nome) {
+        mostrarErroVitrine('Falta o nome do produto. Preencha o nome e tente de novo.');
+        document.getElementById('vitrineNome').focus();
+        return;
+      }
+      if (venda === null || Number.isNaN(venda) || venda <= 0) {
+        mostrarErroVitrine('Confira o preço de venda: ele precisa ser um valor maior que zero, por exemplo 899,90.');
+        document.getElementById('vitrineVenda').focus();
+        return;
+      }
+      if (precoAntigoTexto && (precoAntigo === null || Number.isNaN(precoAntigo) || precoAntigo <= venda)) {
+        mostrarErroVitrine('O preço antigo precisa ser maior que o preço de venda para virar oferta. Se não estiver em oferta, deixe o preço antigo em branco.');
+        document.getElementById('vitrinePrecoAntigo').focus();
+        return;
+      }
+      if (!Number.isInteger(estoque) || estoque < 0) {
+        mostrarErroVitrine('Confira a quantidade em estoque: precisa ser um número inteiro, zero ou mais.');
+        document.getElementById('vitrineEstoque').focus();
+        return;
+      }
+      if (!vitrineCategoriaSelecionada) {
+        mostrarErroVitrine('Escolha uma categoria tocando em um dos botões (Padel, Beach Tennis, Acessórios ou Vestuário).');
+        return;
+      }
+
+      const produtoExistente = idEdicao
+        ? vitrineProdutos.find(item => Number(item.id) === Number(idEdicao))
+        : null;
+      const slugBase = gerarSlugVitrine(nome);
+      // O endereço (slug) nasce no cadastro e não muda na edição,
+      // para o link do produto no site não quebrar se o nome mudar.
+      const precisaSlugNovo = !produtoExistente || !produtoExistente.slug;
+
+      const botao = document.getElementById('btnSalvarVitrine');
+      vitrineSalvando = true;
+      botao.disabled = true;
+      botao.innerText = arquivoFoto ? 'Enviando foto e salvando...' : 'Salvando...';
+      limparAvisosVitrine();
+
+      let fotoEnviada = null;
+      try {
+        let imagemUrl = vitrineFotoRemovida ? null : vitrineFotoAtualUrl;
+        if (arquivoFoto) {
+          try {
+            fotoEnviada = await enviarFotoVitrine(arquivoFoto, slugBase);
+            imagemUrl = fotoEnviada.url;
+          } catch (erroFoto) {
+            console.error('Erro ao enviar foto da vitrine:', erroFoto);
+            mostrarErroVitrine('Não consegui enviar a foto. Confira a conexão, escolha a foto de novo se precisar e toque em “Salvar produto” outra vez — o restante do formulário continua preenchido.');
+            return;
+          }
+        }
+
+        const dados = {
+          nome: nome,
+          descricao: descricao || null,
+          venda: venda,
+          preco_antigo: precoAntigo,
+          estoque: estoque,
+          categoria_id: vitrineCategoriaSelecionada,
+          subcategoria_id: subcategoriaValor ? Number(subcategoriaValor) : null,
+          selo_lancamento: document.getElementById('vitrineLancamento').checked,
+          selo_destaque: document.getElementById('vitrineDestaque').checked,
+          ativo: document.getElementById('vitrineAtivo').checked,
+          imagem_url: imagemUrl
+        };
+
+        // Se o endereço já existir (outro produto com o mesmo nome),
+        // tenta de novo com sufixo: nome, nome-2, nome-3...
+        let ultimoErro = null;
+        let salvou = false;
+        for (let tentativa = 0; tentativa < 6 && !salvou; tentativa++) {
+          const slugTentativa = tentativa === 0 ? slugBase : slugBase + '-' + (tentativa + 1);
+          let resultado;
+          if (produtoExistente) {
+            const dadosEdicao = Object.assign({}, dados);
+            if (precisaSlugNovo) dadosEdicao.slug = slugTentativa;
+            resultado = await supabaseClient.from('produtos').update(dadosEdicao).eq('id', produtoExistente.id);
+          } else {
+            // Esta tela não pede o custo (é a vitrine do site), então o
+            // produto novo nasce com custo 0 e estoque mínimo 0 na tabela.
+            resultado = await supabaseClient.from('produtos').insert(Object.assign({}, dados, {
+              slug: slugTentativa,
+              custo: 0,
+              estoque_minimo: 0
+            }));
+          }
+          if (!resultado.error) {
+            salvou = true;
+          } else if (precisaSlugNovo && String(resultado.error.code) === '23505') {
+            ultimoErro = resultado.error;
+          } else {
+            throw resultado.error;
+          }
+        }
+        if (!salvou) throw ultimoErro || new Error('slug-duplicado');
+
+        const estavaAtivo = dados.ativo;
+        await carregarVitrine();
+        novoProdutoVitrine();
+        mostrarMensagemVitrine(estavaAtivo
+          ? 'Produto salvo! Ele já está visível no site.'
+          : 'Produto salvo! Ele ainda está oculto: quando quiser publicar, ligue “Mostrar no site?” na edição ou toque em “Mostrar no site” na lista abaixo.');
+      } catch (error) {
+        // Se a foto subiu mas o produto não salvou, apaga a foto órfã.
+        if (fotoEnviada && supabaseClient) {
+          supabaseClient.storage.from('produtos-imagens').remove([fotoEnviada.caminho]).catch(function () {});
+        }
+        mostrarErroVitrine(mensagemErroSupabaseVitrine(error, 'salvar o produto'));
+      } finally {
+        vitrineSalvando = false;
+        botao.disabled = false;
+        botao.innerText = 'Salvar produto';
+      }
     }
 
     checarSessao();
