@@ -205,8 +205,8 @@
       </div>
 
       <p class="text-xs text-zinc-500 dark:text-zinc-300 bg-white dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-600/70 rounded-2xl p-4 leading-relaxed">
-        Cadastre aqui os produtos da vitrine. Só aparece no site o produto com o interruptor
-        <b class="text-zinc-800 dark:text-white">“Mostrar no site?”</b> ligado. Esta tela não altera
+        Cadastre aqui os produtos da vitrine. Todo produto novo já aparece no site automaticamente;
+        desligue o interruptor <b class="text-zinc-800 dark:text-white">“Mostrar no site?”</b> só se for apenas controle de estoque. Esta tela não altera
         as vendas, os fiados nem os boletos da gestão.
       </p>
 
@@ -269,9 +269,9 @@
           <label class="flex items-center justify-between gap-3 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 rounded-xl p-3.5 cursor-pointer">
             <span>
               <span class="block text-sm font-bold text-zinc-800 dark:text-zinc-100">Mostrar no site?</span>
-              <span class="block text-[11px] text-zinc-500 dark:text-zinc-400">Desligado, o produto fica guardado e ninguém vê.</span>
+              <span class="block text-[11px] text-zinc-500 dark:text-zinc-400">Já nasce ligado: o produto aparece no site. Desligue só se for apenas controle de estoque.</span>
             </span>
-            <input type="checkbox" id="vitrineAtivo" class="peer sr-only">
+            <input type="checkbox" id="vitrineAtivo" class="peer sr-only" checked>
             <span class="relative w-11 h-6 shrink-0 rounded-full bg-zinc-300 dark:bg-zinc-600 transition peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5"></span>
           </label>
         </div>
@@ -1526,6 +1526,7 @@
       document.getElementById('formVitrine').reset();
       document.getElementById('vitrineId').value = '';
       document.getElementById('vitrineEstoque').value = '0';
+      document.getElementById('vitrineAtivo').checked = true;
       document.getElementById('tituloFormVitrine').innerText = 'Cadastrar produto da vitrine';
       document.getElementById('btnCancelarEdicaoVitrine').classList.add('hidden');
       vitrineCategoriaSelecionada = null;
@@ -1795,7 +1796,7 @@
         novoProdutoVitrine();
         mostrarMensagemVitrine(estavaAtivo
           ? 'Produto salvo! Ele já está visível no site.'
-          : 'Produto salvo! Ele ainda está oculto: quando quiser publicar, ligue “Mostrar no site?” na edição ou toque em “Mostrar no site” na lista abaixo.');
+          : 'Produto salvo! Ele ficou oculto do site, só para controle de estoque. Para publicar, ligue “Mostrar no site?” na edição ou toque em “Mostrar no site” na lista abaixo.');
       } catch (error) {
         // Se a foto subiu mas o produto não salvou, apaga a foto órfã.
         if (fotoEnviada && supabaseClient) {
