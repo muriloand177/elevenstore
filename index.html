@@ -150,6 +150,10 @@
           </button>
         </div>
       </div>
+      <div class="relative">
+        <input type="search" id="buscaEstoque" oninput="renderizarEstoque()" placeholder="🔍 Pesquisar produto pelo nome..." class="w-full bg-white dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-600/70 text-zinc-900 dark:text-white rounded-2xl p-3.5 pr-11 text-sm focus:outline-none focus:border-emerald-500 transition">
+        <button type="button" onclick="limparBusca('buscaEstoque')" title="Limpar pesquisa" class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-white font-bold text-sm px-2 py-1">✕</button>
+      </div>
       <div id="listaEstoque" class="space-y-3.5"></div>
     </div>
 
@@ -301,6 +305,10 @@
 
       <div>
         <h3 class="text-xs font-bold text-zinc-500 dark:text-zinc-300 tracking-wider uppercase mb-3 px-1">Produtos cadastrados</h3>
+        <div class="relative mb-3.5">
+          <input type="search" id="buscaVitrine" oninput="renderizarListaVitrine()" placeholder="🔍 Pesquisar produto pelo nome..." class="w-full bg-white dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-600/70 text-zinc-900 dark:text-white rounded-2xl p-3.5 pr-11 text-sm focus:outline-none focus:border-emerald-500 transition">
+          <button type="button" onclick="limparBusca('buscaVitrine')" title="Limpar pesquisa" class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-white font-bold text-sm px-2 py-1">✕</button>
+        </div>
         <div id="listaVitrine" class="space-y-3.5">
           <p class="text-xs text-zinc-500 dark:text-zinc-400 px-1">Carregando produtos...</p>
         </div>
@@ -390,7 +398,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Valor Total (R$)</label>
-            <input type="number" id="valorVenda" step="0.01" placeholder="0,00" required class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-emerald-600 dark:text-emerald-400 font-extrabold rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+            <input type="number" id="valorVenda" step="0.01" placeholder="0,00" oninput="atualizarPreviaFiado()" required class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-emerald-600 dark:text-emerald-400 font-extrabold rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
           </div>
         </div>
         <div>
@@ -402,15 +410,96 @@
             <option value="Fiado">Fiado (A Pagar)</option>
           </select>
         </div>
-        <div id="campoClienteFiado" class="hidden">
-          <label class="block text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase mb-1.5">Nome do Cliente (Fiado)</label>
-          <input type="text" id="clienteFiadoNome" placeholder="Ex: Maria das Graças" class="w-full bg-amber-50 dark:bg-zinc-900 border border-amber-300 dark:border-amber-500/60 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-amber-500 transition">
+        <div id="campoClienteFiado" class="hidden space-y-4">
+          <div>
+            <label class="block text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase mb-1.5">Nome do Cliente (Fiado)</label>
+            <input type="text" id="clienteFiadoNome" placeholder="Ex: Maria das Graças" class="w-full bg-amber-50 dark:bg-zinc-900 border border-amber-300 dark:border-amber-500/60 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-amber-500 transition">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">WhatsApp do cliente (opcional)</label>
+            <input type="tel" id="clienteFiadoTelefone" placeholder="Ex: 53 99999-8888" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-amber-500 transition">
+            <p class="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">Se preencher, a cobrança abre direto na conversa dela. Sem número, abre pra escolher o contato.</p>
+          </div>
+          <div>
+            <span class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Em quantas vezes?</span>
+            <div id="fiadoParcelasBotoes" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div>
+            <span class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Quando vence a 1ª parcela?</span>
+            <div id="fiadoVencimentoBotoes" class="flex flex-wrap gap-2"></div>
+            <input type="date" id="fiadoPrimeiroVencimento" onchange="selecionarVencimentoFiado('data')" class="mt-2.5 w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-amber-500 transition">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Intervalo entre as parcelas</label>
+            <select id="fiadoIntervalo" onchange="atualizarPreviaFiado()" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-amber-500 transition">
+              <option value="mes">Todo mês</option>
+              <option value="15dias">A cada 15 dias</option>
+              <option value="semana">Toda semana</option>
+            </select>
+          </div>
+          <p id="fiadoPrevia" class="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-700/50 rounded-xl p-3.5"></p>
         </div>
         <div class="flex gap-2.5 pt-2">
           <button type="button" onclick="closeModal('modalVenda')" class="w-1/2 bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold py-3.5 rounded-xl text-xs transition">Cancelar</button>
           <button type="submit" class="w-1/2 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold py-3.5 rounded-xl text-xs shadow-md transition">Confirmar</button>
         </div>
       </form>
+    </div>
+  </div>
+
+
+  <!-- MODAL: Cobrar Fiado -->
+  <div id="modalCobrar" class="fixed inset-0 bg-zinc-900/60 dark:bg-black/70 backdrop-blur-sm hidden items-center justify-center p-6 z-50">
+    <div class="bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-600 w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-zinc-200 dark:border-zinc-700 pb-3">
+        <h2 class="text-base font-extrabold text-zinc-900 dark:text-white flex items-center gap-2"><span>💬</span> <span id="tituloCobrar">Cobrar</span></h2>
+        <button onclick="closeModal('modalCobrar')" class="text-zinc-400 hover:text-zinc-700 dark:hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <div>
+        <span class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Tom da mensagem</span>
+        <div id="cobrarTons" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div>
+        <span class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Prévia da mensagem</span>
+        <p id="cobrarPrevia" class="text-sm text-zinc-800 dark:text-zinc-100 bg-emerald-50 dark:bg-zinc-900 border border-emerald-200 dark:border-zinc-600 rounded-2xl rounded-tl-md p-4 leading-relaxed whitespace-pre-wrap"></p>
+        <button type="button" onclick="outroJeitoCobrar()" class="text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-bold text-xs mt-2">🔀 Escrever de outro jeito</button>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">WhatsApp (opcional)</label>
+        <input type="tel" id="cobrarTelefone" placeholder="Ex: 53 99999-8888 — vazio abre pra escolher o contato" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+      </div>
+      <div id="cobrarConfirmarEnvio" class="hidden text-sm bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-700/50 rounded-2xl p-4 space-y-3">
+        <p class="font-bold text-amber-700 dark:text-amber-300">Mandou a mensagem?</p>
+        <div class="flex gap-2.5">
+          <button type="button" onclick="confirmarCobrancaEnviada(true)" class="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold py-3 rounded-xl text-xs shadow-md transition">Sim, mandei ✓</button>
+          <button type="button" onclick="confirmarCobrancaEnviada(false)" class="flex-1 bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold py-3 rounded-xl text-xs transition">Não mandei</button>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeModal('modalCobrar')" class="w-1/3 bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold py-3.5 rounded-xl text-xs transition">Cancelar</button>
+        <button type="button" onclick="abrirWhatsAppCobranca()" class="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold py-3.5 rounded-xl text-xs shadow-md transition">Abrir no WhatsApp 💬</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Receber Fiado -->
+  <div id="modalReceber" class="fixed inset-0 bg-zinc-900/60 dark:bg-black/70 backdrop-blur-sm hidden items-center justify-center p-6 z-50">
+    <div class="bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-600 w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b border-zinc-200 dark:border-zinc-700 pb-3">
+        <h2 class="text-base font-extrabold text-zinc-900 dark:text-white flex items-center gap-2"><span>✓</span> <span id="tituloReceber">Receber</span></h2>
+        <button onclick="closeModal('modalReceber')" class="text-zinc-400 hover:text-zinc-700 dark:hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <p id="receberResumo" class="text-xs text-zinc-500 dark:text-zinc-300"></p>
+      <div id="receberAtalhos" class="flex flex-wrap gap-2"></div>
+      <div>
+        <label class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Valor recebido (R$)</label>
+        <input type="number" id="receberValor" step="0.01" min="0" oninput="atualizarPreviaReceber()" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-emerald-600 dark:text-emerald-400 font-extrabold rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+      </div>
+      <p id="receberPrevia" class="text-xs font-bold text-zinc-700 dark:text-zinc-200 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-600 rounded-xl p-3.5"></p>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeModal('modalReceber')" class="w-1/2 bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold py-3.5 rounded-xl text-xs transition">Cancelar</button>
+        <button type="button" onclick="confirmarRecebimento()" class="w-1/2 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold py-3.5 rounded-xl text-xs shadow-md transition">Confirmar recebimento</button>
+      </div>
     </div>
   </div>
 
@@ -924,7 +1013,7 @@
           elCampeoes.innerHTML += `
             <div class="flex justify-between items-center border-b border-zinc-200 dark:border-zinc-700/60 pb-3">
               <div>
-                <p class="font-semibold text-sm text-zinc-800 dark:text-zinc-100">${idx + 1}º ${p.nome}</p>
+                <p class="font-semibold text-sm text-zinc-800 dark:text-zinc-100">${idx + 1}º ${escaparHtmlVitrine(p.nome)}</p>
                 <p class="text-[11px] text-zinc-500 dark:text-zinc-300 mt-0.5">${p.qtd} vendida(s)</p>
               </div>
               <div class="text-right">
@@ -1041,7 +1130,13 @@
         el.innerHTML = `<div class="text-center py-12 bg-zinc-50 dark:bg-zinc-800/80 rounded-3xl border border-dashed border-zinc-300 dark:border-zinc-600 p-6"><span class="text-3xl">📦</span><p class="text-sm font-bold text-zinc-700 dark:text-zinc-200 mt-2">Nenhum produto cadastrado</p><p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Importe uma planilha ou cadastre um novo item</p></div>`;
         return;
       }
-      produtos.forEach(p => {
+      const termo = termoBusca('buscaEstoque');
+      const visiveis = termo ? produtos.filter(p => normalizarNomeSync(p.nome).includes(termo)) : produtos;
+      if (visiveis.length === 0) {
+        el.innerHTML = `<div class="text-center py-12 bg-zinc-50 dark:bg-zinc-800/80 rounded-3xl border border-dashed border-zinc-300 dark:border-zinc-600 p-6"><span class="text-3xl">🔍</span><p class="text-sm font-bold text-zinc-700 dark:text-zinc-200 mt-2">Nenhum produto encontrado</p><p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Confira o nome ou limpe a pesquisa</p></div>`;
+        return;
+      }
+      visiveis.forEach(p => {
         const vinculado = p.origem === 'vitrine' || p.tabelaId !== undefined;
         const foto = p.imagem_url
           ? `<img src="${escaparHtmlVitrine(p.imagem_url)}" alt="" class="w-16 h-16 rounded-xl object-cover border border-zinc-200 dark:border-zinc-600 shrink-0">`
@@ -1122,8 +1217,8 @@
         el.innerHTML += `
           <div class="bg-white dark:bg-zinc-800/90 p-5 rounded-2xl border border-zinc-200 dark:border-zinc-600/70 flex justify-between items-center shadow-sm dark:shadow-md transition-colors">
             <div>
-              <p class="font-bold text-sm text-zinc-800 dark:text-zinc-100">${v.qtd}x ${v.nomeProduto}</p>
-              <p class="text-[11px] text-zinc-500 dark:text-zinc-300 mt-1">${v.dataStr} <span class="text-orange-500 dark:text-orange-400 font-semibold">${v.pagamento}</span> ${v.cliente ? `- <b>${v.cliente}</b>` : ''} ${statusFiado}</p>
+              <p class="font-bold text-sm text-zinc-800 dark:text-zinc-100">${v.qtd}x ${escaparHtmlVitrine(v.nomeProduto)}</p>
+              <p class="text-[11px] text-zinc-500 dark:text-zinc-300 mt-1">${v.dataStr} <span class="text-orange-500 dark:text-orange-400 font-semibold">${v.pagamento}</span> ${v.cliente ? `- <b>${escaparHtmlVitrine(v.cliente)}</b>` : ''} ${statusFiado}</p>
               <span class="inline-block mt-1.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/90 border border-emerald-200 dark:border-emerald-700/60 px-2 py-0.5 rounded-md">
                 Lucro Limpo: +R$ ${lucroLimpoItem.toFixed(2)}
               </span>
@@ -1141,65 +1236,75 @@
     function renderizarFiados() {
       const el = document.getElementById('listaFiados');
       el.innerHTML = '';
+      const grupos = Object.values(agruparFiados());
+      const comSaldo = grupos.filter(g => g.abertos.length)
+        .sort((a, b) => {
+          const pa = a.diasPrazo === null ? 9999 : a.diasPrazo;
+          const pb = b.diasPrazo === null ? 9999 : b.diasPrazo;
+          return pa - pb || b.diasDevendo - a.diasDevendo || b.saldo - a.saldo;
+        });
+      const totalFiado = comSaldo.reduce((acc, g) => acc + g.saldo, 0);
+      document.getElementById('badgeTotalFiado').innerText = 'Devendo: R$ ' + formatarDinheiro(totalFiado);
 
-      const fiadosPendentes = vendas.filter(v => v.pagamento === 'Fiado' && !v.pagoFiado);
-      const totalFiado = fiadosPendentes.reduce((acc, v) => acc + (v.valorTotal - (v.valorPagoFiado || 0)), 0);
-      document.getElementById('badgeTotalFiado').innerText = `Devendo: R$ ${totalFiado.toFixed(2)}`;
-
-      if (fiadosPendentes.length === 0) {
+      if (comSaldo.length === 0) {
         el.innerHTML = `<div class="text-center py-12 bg-zinc-50 dark:bg-zinc-800/80 rounded-3xl border border-dashed border-zinc-300 dark:border-zinc-600 p-6"><span class="text-3xl">📋</span><p class="text-sm font-bold text-zinc-700 dark:text-zinc-200 mt-2">Nenhum fiado pendente!</p></div>`;
-        return;
       }
 
-      const porCliente = {};
-      fiadosPendentes.forEach(v => {
-        const cliente = v.cliente || 'Cliente Não Identificado';
-        if (!porCliente[cliente]) porCliente[cliente] = [];
-        porCliente[cliente].push(v);
-      });
-
-      Object.entries(porCliente).forEach(([cliente, lista]) => {
-        const totalCliente = lista.reduce((acc, v) => acc + (v.valorTotal - (v.valorPagoFiado || 0)), 0);
-        
-        let listaItensHtml = '';
-        lista.forEach(item => {
-          const saldoItem = item.valorTotal - (item.valorPagoFiado || 0);
-          listaItensHtml += `
+      comSaldo.forEach(g => {
+        const listaItensHtml = g.abertos.map(item => {
+          const n = parcelasDaVenda(item);
+          const venc = proximoVencimentoVenda(item);
+          const detalhe = (n > 1 ? n + 'x de R$ ' + formatarDinheiro(item.valorTotal / n) : 'À vista')
+            + (venc ? ' · vence ' + dataLocalDeISO(venc + 'T12:00:00').toLocaleDateString('pt-BR') : ' · sem data');
+          return `
             <div class="flex justify-between items-center text-xs text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-900/60 p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700/50">
               <div>
-                <p class="font-semibold text-zinc-900 dark:text-white">${item.qtd}x ${item.nomeProduto}</p>
-                <p class="text-[10px] text-zinc-500 dark:text-zinc-400">${item.dataStr}</p>
+                <p class="font-semibold text-zinc-900 dark:text-white">${item.qtd}x ${escaparHtmlVitrine(item.nomeProduto)}</p>
+                <p class="text-[10px] text-zinc-500 dark:text-zinc-400">${escaparHtmlVitrine(item.dataStr)} · ${detalhe}</p>
               </div>
               <div class="text-right">
-                <span class="font-bold text-amber-600 dark:text-amber-400">R$ ${saldoItem.toFixed(2)}</span>
+                <span class="font-bold text-amber-600 dark:text-amber-400">R$ ${formatarDinheiro(saldoVenda(item))}</span>
               </div>
-            </div>
-          `;
-        });
+            </div>`;
+        }).join('');
 
         el.innerHTML += `
           <div class="bg-white dark:bg-zinc-800/90 p-5 rounded-2xl border border-amber-200 dark:border-amber-500/40 space-y-3 shadow-sm dark:shadow-md transition-colors">
             <div class="flex justify-between items-center border-b border-zinc-200 dark:border-zinc-700/80 pb-2.5">
               <div>
-                <h3 class="font-extrabold text-zinc-900 dark:text-white text-base">${cliente}</h3>
-                <p class="text-[11px] text-zinc-500 dark:text-zinc-400">${lista.length} compra(s) pendente(s)</p>
+                <h3 class="font-extrabold text-zinc-900 dark:text-white text-base">${escaparHtmlVitrine(g.cliente)}</h3>
+                <p class="text-[11px] text-zinc-500 dark:text-zinc-400">${g.abertos.length} compra(s) · devendo há ${g.diasDevendo} dia(s)${g.pago > 0.005 ? ' · já pagou R$ ' + formatarDinheiro(g.pago) : ''}</p>
               </div>
               <div class="text-right">
                 <p class="text-[10px] text-amber-600 dark:text-amber-300 font-bold uppercase">Devendo</p>
-                <p class="text-base font-extrabold text-amber-600 dark:text-amber-400">R$ ${totalCliente.toFixed(2)}</p>
+                <p class="text-base font-extrabold text-amber-600 dark:text-amber-400">R$ ${formatarDinheiro(g.saldo)}</p>
               </div>
             </div>
-            <div class="space-y-2">
-              ${listaItensHtml}
+            <div class="flex flex-wrap gap-1.5">${statusPrazoHtml(g)} ${seloCobrancaHtml(g)}</div>
+            <div class="space-y-2">${listaItensHtml}</div>
+            <div class="pt-2 flex gap-2.5">
+              <button onclick="abrirCobrar('${g.chave}')" class="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl transition shadow-md">💬 Cobrar no WhatsApp</button>
+              <button onclick="abrirReceber('${g.chave}')" class="flex-1 bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 border border-emerald-500/60 text-emerald-600 dark:text-emerald-300 font-extrabold text-xs px-4 py-2.5 rounded-xl transition">✓ Receber</button>
             </div>
-            <div class="pt-2 flex justify-end">
-              <button onclick="darBaixaFiadoCliente('${cliente}')" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 text-white font-extrabold text-xs px-4 py-2 rounded-xl transition shadow-md">
-                ✓ Dar Baixa / Quitar
-              </button>
-            </div>
-          </div>
-        `;
+          </div>`;
       });
+
+      // Quem quitou nos últimos 7 dias: mensagem de obrigada.
+      const quitadosRecentes = grupos.filter(g => !g.abertos.length && g.quitadoEm
+        && diasEntre(dataLocalDeISO(g.quitadoEm), hojeLocal()) <= 7);
+      if (quitadosRecentes.length) {
+        el.innerHTML += '<h3 class="text-xs font-bold text-zinc-500 dark:text-zinc-300 tracking-wider uppercase px-1 pt-2">Quitaram há pouco 💛</h3>';
+        quitadosRecentes.forEach(g => {
+          el.innerHTML += `
+            <div class="bg-white dark:bg-zinc-800/90 p-4 rounded-2xl border border-emerald-200 dark:border-emerald-700/50 flex justify-between items-center gap-3 shadow-sm dark:shadow-md transition-colors">
+              <div>
+                <p class="font-bold text-sm text-zinc-800 dark:text-zinc-100">${escaparHtmlVitrine(g.cliente)}</p>
+                <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Conta zerada · pagou R$ ${formatarDinheiro(g.pago)}</p>
+              </div>
+              <button onclick="abrirCobrar('${g.chave}')" class="shrink-0 bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 dark:hover:bg-emerald-900 border border-emerald-200 dark:border-emerald-700/60 text-emerald-700 dark:text-emerald-300 font-bold text-xs px-3.5 py-2 rounded-xl transition">💬 Agradecer</button>
+            </div>`;
+        });
+      }
     }
 
     function renderizarBoletos() {
@@ -1215,7 +1320,7 @@
           <div class="bg-white dark:bg-zinc-800/90 p-5 rounded-2xl border border-zinc-200 dark:border-zinc-600/70 space-y-3 shadow-sm dark:shadow-md transition-colors">
             <div class="flex justify-between items-start">
               <div>
-                <p class="font-bold text-sm text-zinc-800 dark:text-zinc-100">${b.descricao}</p>
+                <p class="font-bold text-sm text-zinc-800 dark:text-zinc-100">${escaparHtmlVitrine(b.descricao)}</p>
                 <p class="text-xs text-zinc-500 dark:text-zinc-300 mt-1">Vence em: <span class="font-semibold text-zinc-700 dark:text-zinc-200">${dia}/${mes}/${ano}</span></p>
               </div>
               <span class="font-bold text-sm ${b.pago ? 'text-zinc-400 dark:text-zinc-500 line-through' : 'text-orange-600 dark:text-orange-400'}">R$ ${b.valor.toFixed(2)}</span>
@@ -1237,6 +1342,7 @@
       if (pg === 'Fiado') {
         campo.classList.remove('hidden');
         document.getElementById('clienteFiadoNome').required = true;
+        renderizarOpcoesFiado();
       } else {
         campo.classList.add('hidden');
         document.getElementById('clienteFiadoNome').required = false;
@@ -1292,8 +1398,9 @@
     function abrirModalVenda() {
       const select = document.getElementById('selectProdutoVenda');
       select.innerHTML = '<option value="">Selecione o produto...</option>';
-      produtos.forEach(p => select.innerHTML += `<option value="${p.id}">${p.nome} (Estoque: ${p.estoque})</option>`);
+      produtos.forEach(p => select.innerHTML += `<option value="${p.id}">${escaparHtmlVitrine(p.nome)} (Estoque: ${p.estoque})</option>`);
       document.getElementById('pagamentoVenda').value = 'Pix';
+      resetarOpcoesFiado();
       toggleClienteFiado();
       openModal('modalVenda');
     }
@@ -1303,6 +1410,7 @@
       const qtd = parseInt(document.getElementById('qtdVenda').value) || 1;
       const p = produtos.find(item => item.id === idProd);
       if(p) document.getElementById('valorVenda').value = (p.venda * qtd).toFixed(2);
+      atualizarPreviaFiado();
     }
 
     function salvarVenda(e) {
@@ -1316,48 +1424,32 @@
       if (p && p.estoque >= qtd) {
         p.estoque -= qtd;
         const agora = new Date();
-        vendas.push({ 
-          id: Date.now(), 
-          produtoId: p.id, 
-          nomeProduto: p.nome, 
-          custoUnitario: p.custo, 
-          qtd: qtd, 
-          valorTotal: parseFloat(document.getElementById('valorVenda').value), 
-          pagamento: formaPg, 
+        const novaVenda = {
+          id: Date.now(),
+          produtoId: p.id,
+          nomeProduto: p.nome,
+          custoUnitario: p.custo,
+          qtd: qtd,
+          valorTotal: parseFloat(document.getElementById('valorVenda').value),
+          pagamento: formaPg,
           cliente: nomeCliente,
           pagoFiado: false,
           valorPagoFiado: 0,
-          dataIso: agora.toISOString(), 
-          dataStr: agora.toLocaleDateString('pt-BR') 
-        });
+          dataIso: agora.toISOString(),
+          dataStr: agora.toLocaleDateString('pt-BR')
+        };
+        if (formaPg === 'Fiado') {
+          novaVenda.parcelas = fiadoParcelasSelecionadas;
+          novaVenda.intervaloParcelas = document.getElementById('fiadoIntervalo').value;
+          novaVenda.vencimentos = gerarVencimentos(fiadoParcelasSelecionadas, primeiraDataFiado(), novaVenda.intervaloParcelas);
+          const telefone = document.getElementById('clienteFiadoTelefone').value.trim();
+          if (telefone) novaVenda.clienteTelefone = telefone;
+          novaVenda.pagamentos = [];
+          novaVenda.cobrancas = [];
+        }
+        vendas.push(novaVenda);
         salvarTudo(); refletirProdutoJsonNaTabela(p); closeModal('modalVenda'); e.target.reset();
       } else { alert('Estoque insuficiente!'); }
-    }
-
-    function darBaixaFiadoCliente(cliente) {
-      const contas = vendas.filter(v => v.pagamento === 'Fiado' && !v.pagoFiado && v.cliente === cliente);
-      const totalDevido = contas.reduce((acc, v) => acc + (v.valorTotal - (v.valorPagoFiado || 0)), 0);
-
-      const valorRecebido = prompt(`Dar baixa de Fiado para ${cliente}.\nTotal devido: R$ ${totalDevido.toFixed(2)}\n\nDigite o valor pago:`, totalDevido.toFixed(2));
-      
-      if (valorRecebido !== null && !isNaN(parseFloat(valorRecebido))) {
-        let resto = parseFloat(valorRecebido);
-        
-        for (let v of contas) {
-          const saldoItem = v.valorTotal - (v.valorPagoFiado || 0);
-          if (resto >= saldoItem) {
-            resto -= saldoItem;
-            v.valorPagoFiado = v.valorTotal;
-            v.pagoFiado = true;
-          } else {
-            v.valorPagoFiado = (v.valorPagoFiado || 0) + resto;
-            resto = 0;
-            break;
-          }
-        }
-        salvarTudo();
-        alert('Baixa efetuada com sucesso!');
-      }
     }
 
     function excluirVenda(id) {
@@ -1693,7 +1785,13 @@
         el.innerHTML = '<div class="text-center py-12 bg-zinc-50 dark:bg-zinc-800/80 rounded-3xl border border-dashed border-zinc-300 dark:border-zinc-600 p-6"><span class="text-3xl">🏪</span><p class="text-sm font-bold text-zinc-700 dark:text-zinc-200 mt-2">Nenhum produto na vitrine ainda</p><p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Preencha o formulário acima para cadastrar o primeiro.</p></div>';
         return;
       }
-      el.innerHTML = vitrineProdutos.map(produto => {
+      const termo = termoBusca('buscaVitrine');
+      const visiveis = termo ? vitrineProdutos.filter(produto => normalizarNomeSync(produto.nome).includes(termo)) : vitrineProdutos;
+      if (visiveis.length === 0) {
+        el.innerHTML = '<div class="text-center py-12 bg-zinc-50 dark:bg-zinc-800/80 rounded-3xl border border-dashed border-zinc-300 dark:border-zinc-600 p-6"><span class="text-3xl">🔍</span><p class="text-sm font-bold text-zinc-700 dark:text-zinc-200 mt-2">Nenhum produto encontrado</p><p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Confira o nome ou limpe a pesquisa</p></div>';
+        return;
+      }
+      el.innerHTML = visiveis.map(produto => {
         const id = Number(produto.id);
         const categoria = nomeCategoriaVitrine(produto.categoria_id);
         const subcategoria = nomeSubcategoriaVitrine(produto.subcategoria_id);
@@ -2040,6 +2138,372 @@
         botao.innerText = 'Salvar produto';
       }
     }
+
+    // ===== Cobrança de fiados: prazo, parcelas e mensagens =====
+    // Modelo guardado na venda (JSON): parcelas, vencimentos[] (AAAA-MM-DD),
+    // intervaloParcelas, clienteTelefone, pagamentos[{em,valor}], quitadoEm,
+    // cobrancas[{em,tom,valor}]. Fiados antigos/importados sem esses campos
+    // continuam valendo: backupParcelas vira o nº de parcelas e a falta de
+    // vencimentos aparece como "sem data".
+    const OPCOES_PARCELAS_FIADO = [1, 2, 3, 4, 5, 6, 10, 12];
+    const TONS_COBRANCA = [
+      { id: 'leve', rotulo: 'Leve 😊' },
+      { id: 'direto', rotulo: 'Direto' },
+      { id: 'dividir', rotulo: 'Dividir' },
+      { id: 'parte', rotulo: 'Já pagou parte' },
+      { id: 'parcela', rotulo: 'Parcela do mês' },
+      { id: 'pausar', rotulo: 'Pausar fiado' },
+      { id: 'recebido', rotulo: 'Obrigada 💛' }
+    ];
+    const MENSAGENS_COBRANCA = {
+      leve: [
+        'Oi {nome}, tudo bem? 😊 Passando só pra lembrar do valor de {pecas}: *R$ {falta}*. Pode acertar quando der, tá?',
+        '{nome}, oi! Só lembrando com carinho: ficou *R$ {falta}* da sua compra aqui na ElevenStore. Sem pressa, combinado? 💛',
+        'Oi {nome}, tudo certo por aí? Lembrei de você aqui: ficou *R$ {falta}* de {pecas}. Quando der, me avisa 😊'
+      ],
+      direto: [
+        'Oi {nome}! Tô fechando as contas da ElevenStore e ficou em aberto *R$ {falta}* de {pecas}, que você levou há {dias} dias. Consegue acertar essa semana?',
+        '{nome}, tudo bem? Tô organizando os pagamentos e o seu ficou em aberto: *R$ {falta}*. Qual dia fica bom pra você acertar?',
+        'Oi {nome}, vou ser direta pra não esquecer: ficou *R$ {falta}* de {pecas}. Me fala um dia que dá pra você pagar? Obrigada!'
+      ],
+      dividir: [
+        'Oi {nome}! Se ficar pesado pagar os *R$ {falta}* de uma vez, a gente divide. Me fala quanto você consegue por mês e a gente combina.',
+        '{nome}, tudo bem? Pensei numa coisa: em vez de pagar os *R$ {falta}* de uma vez, que tal dividir? Você me diz quanto fica bom 😊',
+        'Oi {nome}! Se for mais fácil pra você, dá pra dividir os *R$ {falta}* que ficaram. Me diz quanto dá por vez e a gente acerta.'
+      ],
+      parte: [
+        'Oi {nome}! Recebi os *R$ {pago}*, obrigada! 💛 Ficou faltando *R$ {falta}* de {pecas}. Quando puder, me manda o resto?',
+        '{nome}, tudo bem? Pelas minhas contas você já pagou *R$ {pago}* e faltam *R$ {falta}*. Consegue acertar essa semana?',
+        'Oi {nome}! Passando pra atualizar: já foram *R$ {pago}* e falta só *R$ {falta}* pra fechar. Quando der, me avisa 😊'
+      ],
+      parcela: [
+        'Oi {nome}, tudo bem? Passando pra lembrar da parcela deste mês: *R$ {parcela}*. No total, ainda faltam *R$ {falta}*.',
+        '{nome}, oi! Lembrete da parcelinha do mês de {pecas}: *R$ {parcela}*. Quando cair, te aviso que recebi 💛',
+        'Oi {nome}! Me manda a parcela deste mês quando puder? São *R$ {parcela}*. Obrigada! 😊'
+      ],
+      pausar: [
+        'Oi {nome}! Tô organizando a ElevenStore e, por enquanto, só anoto compra nova depois de acertar o que ficou: *R$ {falta}*. Não é nada com você, tá? 💛',
+        '{nome}, tudo bem? Decidi não deixar duas contas abertas pra mesma cliente. Assim que você acertar os *R$ {falta}*, volto a anotar no fiado normal 😊',
+        'Oi {nome}! Pra não embolar as contas, vou dar uma pausa no fiado até a gente fechar os *R$ {falta}*. À vista ou no Pix, continua tudo igual, tá?'
+      ],
+      recebido: [
+        'Recebido, {nome}! Muito obrigada 💛 Tá tudo certo, sua conta tá zerada aqui na ElevenStore.',
+        'Caiu certinho, {nome}, obrigada! 😊 Chegando novidade com a sua cara, te aviso.',
+        'Recebi, {nome}! Tudo acertado por aqui. Obrigada por comprar na ElevenStore 💛'
+      ]
+    };
+
+    let fiadoParcelasSelecionadas = 1;
+    let fiadoVencimentoSelecionado = '1mes'; // 7dias | 15dias | 1mes | semdata | data
+    let cobrarEstado = null; // { chave, cliente, tom, versao }
+    let receberEstado = null; // { chave, cliente }
+
+    function formatarDinheiro(valor) {
+      return Number(valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function chaveCliente(nome) { return normalizarNomeSync(nome || 'Cliente Não Identificado'); }
+    function primeiroNome(nome) {
+      const parte = String(nome || '').trim().split(/\s+/)[0] || '';
+      return parte ? parte.charAt(0).toUpperCase() + parte.slice(1).toLowerCase() : parte;
+    }
+    function dataLocalDeISO(iso) {
+      const d = new Date(iso);
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+    function hojeLocal() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+    function diasEntre(de, ate) { return Math.round((ate - de) / 86400000); }
+    function paraISOData(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function adicionarDiasData(base, dias) { const d = new Date(base); d.setDate(d.getDate() + dias); return d; }
+    function adicionarMesesData(base, meses) {
+      const d = new Date(base);
+      const dia = d.getDate();
+      d.setMonth(d.getMonth() + meses);
+      if (d.getDate() < dia) d.setDate(0); // ex.: 31/01 + 1 mês = 28/02
+      return d;
+    }
+    function gerarVencimentos(parcelas, primeiraData, intervalo) {
+      if (!primeiraData) return [];
+      const lista = [];
+      for (let i = 0; i < parcelas; i++) {
+        let d;
+        if (intervalo === 'semana') d = adicionarDiasData(primeiraData, 7 * i);
+        else if (intervalo === '15dias') d = adicionarDiasData(primeiraData, 15 * i);
+        else d = adicionarMesesData(primeiraData, i);
+        lista.push(paraISOData(d));
+      }
+      return lista;
+    }
+    function parcelasDaVenda(v) {
+      const n = Number(v.parcelas || v.backupParcelas || 1);
+      return Number.isInteger(n) && n > 0 ? n : 1;
+    }
+    // Próximo vencimento ainda não coberto pelo que já foi pago.
+    function proximoVencimentoVenda(v) {
+      const vencimentos = Array.isArray(v.vencimentos) ? v.vencimentos.filter(Boolean) : [];
+      if (!vencimentos.length) return null;
+      const n = parcelasDaVenda(v);
+      const valorParcela = v.valorTotal / n;
+      const pago = Number(v.valorPagoFiado || 0);
+      for (let i = 0; i < vencimentos.length; i++) {
+        if (pago < valorParcela * (i + 1) - 0.005) return vencimentos[i];
+      }
+      return null;
+    }
+    function saldoVenda(v) { return Math.max(0, Number(v.valorTotal || 0) - Number(v.valorPagoFiado || 0)); }
+
+    function agruparFiados() {
+      const grupos = {};
+      vendas.filter(v => v.pagamento === 'Fiado').forEach(v => {
+        const cliente = (v.cliente || 'Cliente Não Identificado').trim() || 'Cliente Não Identificado';
+        const chave = chaveCliente(cliente);
+        if (!grupos[chave]) grupos[chave] = { chave, cliente, itens: [], abertos: [], saldo: 0, pago: 0, total: 0 };
+        const g = grupos[chave];
+        g.itens.push(v);
+        g.total += Number(v.valorTotal || 0);
+        g.pago += Math.min(Number(v.valorPagoFiado || 0), Number(v.valorTotal || 0));
+        if (!v.pagoFiado && saldoVenda(v) > 0.005) { g.abertos.push(v); g.saldo += saldoVenda(v); }
+      });
+      Object.values(grupos).forEach(g => {
+        g.diasDevendo = g.abertos.length
+          ? Math.max(0, diasEntre(dataLocalDeISO(g.abertos.reduce((min, v) => v.dataIso < min ? v.dataIso : min, g.abertos[0].dataIso)), hojeLocal()))
+          : 0;
+        const vencimentos = g.abertos.map(proximoVencimentoVenda).filter(Boolean).sort();
+        g.proximoVencimento = vencimentos[0] || null;
+        g.diasPrazo = g.proximoVencimento
+          ? diasEntre(hojeLocal(), dataLocalDeISO(g.proximoVencimento + 'T12:00:00'))
+          : null;
+        g.parcelado = g.abertos.some(v => parcelasDaVenda(v) > 1);
+        g.valorParcela = g.abertos.reduce((acc, v) => acc + (parcelasDaVenda(v) > 1 ? v.valorTotal / parcelasDaVenda(v) : 0), 0)
+          || (g.parcelado ? g.saldo : 0);
+        g.telefone = (g.itens.map(v => v.clienteTelefone).filter(Boolean)[0]) || '';
+        const cobrancas = [];
+        const vistos = new Set();
+        g.itens.forEach(v => (Array.isArray(v.cobrancas) ? v.cobrancas : []).forEach(c => {
+          const id = c.em + '|' + c.tom;
+          if (!vistos.has(id)) { vistos.add(id); cobrancas.push(c); }
+        }));
+        g.cobrancas = cobrancas.sort((a, b) => String(a.em).localeCompare(String(b.em)));
+        g.ultimaCobranca = g.cobrancas[g.cobrancas.length - 1] || null;
+        const quitadosEm = g.itens.map(v => v.quitadoEm).filter(Boolean).sort();
+        g.quitadoEm = (!g.abertos.length && quitadosEm.length) ? quitadosEm[quitadosEm.length - 1] : null;
+      });
+      return grupos;
+    }
+
+    function statusPrazoHtml(g) {
+      if (g.diasPrazo === null) return '<span class="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-600 px-2 py-0.5 rounded-md">Sem data</span>';
+      if (g.diasPrazo < 0) return '<span class="text-[10px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950 border border-rose-200 dark:border-rose-700/60 px-2 py-0.5 rounded-md">Atrasada há ' + (-g.diasPrazo) + ' dia(s)</span>';
+      if (g.diasPrazo === 0) return '<span class="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-700/60 px-2 py-0.5 rounded-md">Vence hoje</span>';
+      return '<span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-700/60 px-2 py-0.5 rounded-md">Vence em ' + g.diasPrazo + ' dia(s)</span>';
+    }
+    function seloCobrancaHtml(g) {
+      if (!g.ultimaCobranca) return '<span class="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-600 px-2 py-0.5 rounded-md">Ainda não cobrada</span>';
+      const dias = Math.max(0, diasEntre(dataLocalDeISO(g.ultimaCobranca.em), hojeLocal()));
+      const quando = dias === 0 ? 'hoje' : 'há ' + dias + ' dia(s)';
+      const tom = (TONS_COBRANCA.find(t => t.id === g.ultimaCobranca.tom) || {}).rotulo || g.ultimaCobranca.tom;
+      return '<span class="text-[10px] font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950 border border-teal-200 dark:border-teal-700/60 px-2 py-0.5 rounded-md">Cobrada ' + quando + ' · ' + escaparHtmlVitrine(tom) + '</span>';
+    }
+    function pecasDoGrupo(g) {
+      const nomes = [...new Set(g.abertos.map(v => String(v.nomeProduto || '').trim()).filter(Boolean))];
+      if (!nomes.length) return 'sua compra';
+      if (nomes.length === 1) return 'a ' + nomes[0];
+      if (nomes.length === 2) return nomes[0] + ' e ' + nomes[1];
+      return nomes[0] + ' e outras peças';
+    }
+    function tomSugerido(g) {
+      if (!g.abertos.length) return 'recebido';
+      if (g.parcelado) return 'parcela';
+      if (g.pago > 0.005) return 'parte';
+      const n = g.cobrancas.filter(c => c.tom !== 'recebido').length;
+      if (n === 0) return 'leve';
+      if (n === 1) return 'direto';
+      return 'dividir';
+    }
+    function montarMensagemCobranca(g, tom, versao) {
+      const modelos = MENSAGENS_COBRANCA[tom] || MENSAGENS_COBRANCA.leve;
+      const texto = modelos[((versao % modelos.length) + modelos.length) % modelos.length];
+      return texto
+        .replaceAll('{nome}', primeiroNome(g.cliente))
+        .replaceAll('{falta}', formatarDinheiro(g.saldo))
+        .replaceAll('{pago}', formatarDinheiro(g.pago))
+        .replaceAll('{parcela}', formatarDinheiro(Math.min(g.valorParcela || g.saldo, g.saldo || g.valorParcela)))
+        .replaceAll('{pecas}', pecasDoGrupo(g))
+        .replaceAll('{dias}', String(g.diasDevendo));
+    }
+    function linkWhatsApp(telefone, mensagem) {
+      const digitos = String(telefone || '').replace(/\D/g, '');
+      const numero = digitos.length >= 10 ? (digitos.startsWith('55') ? digitos : '55' + digitos) : '';
+      return 'https://wa.me/' + numero + '?text=' + encodeURIComponent(mensagem);
+    }
+
+    // --- Opções de parcelamento na nova venda ---
+    function classeBotaoOpcao(selecionado) {
+      return 'px-3.5 py-2 rounded-xl text-xs font-bold border transition ' + (selecionado
+        ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white border-transparent shadow-md'
+        : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-600 hover:border-amber-500');
+    }
+    function renderizarOpcoesFiado() {
+      document.getElementById('fiadoParcelasBotoes').innerHTML = OPCOES_PARCELAS_FIADO.map(n =>
+        '<button type="button" onclick="selecionarParcelasFiado(' + n + ')" class="' + classeBotaoOpcao(n === fiadoParcelasSelecionadas) + '">' + (n === 1 ? 'À vista' : n + 'x') + '</button>'
+      ).join('');
+      const venc = [['7dias', 'Em 7 dias'], ['15dias', 'Em 15 dias'], ['1mes', 'Em 1 mês'], ['semdata', 'Sem data']];
+      document.getElementById('fiadoVencimentoBotoes').innerHTML = venc.map(([id, rotulo]) =>
+        '<button type="button" onclick="selecionarVencimentoFiado(\'' + id + '\')" class="' + classeBotaoOpcao(id === fiadoVencimentoSelecionado) + '">' + rotulo + '</button>'
+      ).join('');
+      atualizarPreviaFiado();
+    }
+    function selecionarParcelasFiado(n) { fiadoParcelasSelecionadas = n; renderizarOpcoesFiado(); }
+    function selecionarVencimentoFiado(id) {
+      fiadoVencimentoSelecionado = id;
+      if (id !== 'data') document.getElementById('fiadoPrimeiroVencimento').value = '';
+      renderizarOpcoesFiado();
+    }
+    function primeiraDataFiado() {
+      const hoje = hojeLocal();
+      if (fiadoVencimentoSelecionado === '7dias') return adicionarDiasData(hoje, 7);
+      if (fiadoVencimentoSelecionado === '15dias') return adicionarDiasData(hoje, 15);
+      if (fiadoVencimentoSelecionado === '1mes') return adicionarMesesData(hoje, 1);
+      if (fiadoVencimentoSelecionado === 'data') {
+        const valor = document.getElementById('fiadoPrimeiroVencimento').value;
+        return valor ? dataLocalDeISO(valor + 'T12:00:00') : null;
+      }
+      return null;
+    }
+    function atualizarPreviaFiado() {
+      const el = document.getElementById('fiadoPrevia');
+      if (!el) return;
+      const total = parseFloat(document.getElementById('valorVenda').value) || 0;
+      const n = fiadoParcelasSelecionadas;
+      const primeira = primeiraDataFiado();
+      const quando = primeira ? ' · 1ª vence em ' + primeira.toLocaleDateString('pt-BR') : ' · sem data de vencimento';
+      el.innerText = total > 0
+        ? (n === 1 ? 'À vista: R$ ' + formatarDinheiro(total) : n + 'x de R$ ' + formatarDinheiro(total / n)) + quando
+        : 'Escolha o produto e o valor para ver a prévia.';
+    }
+    function resetarOpcoesFiado() {
+      fiadoParcelasSelecionadas = 1;
+      fiadoVencimentoSelecionado = '1mes';
+      document.getElementById('fiadoIntervalo').value = 'mes';
+      document.getElementById('fiadoPrimeiroVencimento').value = '';
+      document.getElementById('clienteFiadoTelefone').value = '';
+      renderizarOpcoesFiado();
+    }
+
+    // --- Modal Cobrar ---
+    function abrirCobrar(chave) {
+      const g = agruparFiados()[chave];
+      if (!g) return;
+      cobrarEstado = { chave, cliente: g.cliente, tom: tomSugerido(g), versao: 0 };
+      document.getElementById('tituloCobrar').innerText = 'Cobrar ' + g.cliente;
+      document.getElementById('cobrarTelefone').value = g.telefone || '';
+      document.getElementById('cobrarConfirmarEnvio').classList.add('hidden');
+      renderizarCobrar();
+      openModal('modalCobrar');
+    }
+    function renderizarCobrar() {
+      const g = agruparFiados()[cobrarEstado.chave];
+      if (!g) return;
+      document.getElementById('cobrarTons').innerHTML = TONS_COBRANCA.map(t =>
+        '<button type="button" onclick="selecionarTomCobrar(\'' + t.id + '\')" class="' + classeBotaoOpcao(t.id === cobrarEstado.tom) + '">' + t.rotulo + '</button>'
+      ).join('');
+      document.getElementById('cobrarPrevia').innerText = montarMensagemCobranca(g, cobrarEstado.tom, cobrarEstado.versao);
+    }
+    function selecionarTomCobrar(tom) { cobrarEstado.tom = tom; cobrarEstado.versao = 0; renderizarCobrar(); }
+    function outroJeitoCobrar() { cobrarEstado.versao++; renderizarCobrar(); }
+    function abrirWhatsAppCobranca() {
+      const g = agruparFiados()[cobrarEstado.chave];
+      if (!g) return;
+      const telefone = document.getElementById('cobrarTelefone').value.trim();
+      const mensagem = montarMensagemCobranca(g, cobrarEstado.tom, cobrarEstado.versao);
+      window.open(linkWhatsApp(telefone, mensagem), '_blank');
+      document.getElementById('cobrarConfirmarEnvio').classList.remove('hidden');
+    }
+    function confirmarCobrancaEnviada(mandou) {
+      if (mandou && cobrarEstado) {
+        const g = agruparFiados()[cobrarEstado.chave];
+        const registro = { em: new Date().toISOString(), tom: cobrarEstado.tom, valor: Number((g ? g.saldo : 0).toFixed(2)) };
+        const telefone = document.getElementById('cobrarTelefone').value.trim();
+        vendas.filter(v => v.pagamento === 'Fiado' && chaveCliente(v.cliente) === cobrarEstado.chave).forEach(v => {
+          if (!Array.isArray(v.cobrancas)) v.cobrancas = [];
+          v.cobrancas.push(registro);
+          if (telefone) v.clienteTelefone = telefone;
+        });
+        salvarTudo();
+      }
+      closeModal('modalCobrar');
+    }
+
+    // --- Modal Receber (baixa de fiado) ---
+    function abrirReceber(chave) {
+      const g = agruparFiados()[chave];
+      if (!g || !g.abertos.length) return;
+      receberEstado = { chave, cliente: g.cliente };
+      document.getElementById('tituloReceber').innerText = 'Receber de ' + g.cliente;
+      document.getElementById('receberResumo').innerText = 'Devendo R$ ' + formatarDinheiro(g.saldo)
+        + (g.pago > 0.005 ? ' · já pagou R$ ' + formatarDinheiro(g.pago) : '')
+        + ' · há ' + g.diasDevendo + ' dia(s)';
+      const atalhos = [['Tudo que falta', g.saldo]];
+      if (g.parcelado && g.valorParcela > 0 && g.valorParcela < g.saldo - 0.005) atalhos.push(['Uma parcela', Math.min(g.valorParcela, g.saldo)]);
+      atalhos.push(['Metade', g.saldo / 2]);
+      document.getElementById('receberAtalhos').innerHTML = atalhos.map(([rotulo, valor]) =>
+        '<button type="button" onclick="definirValorReceber(' + Number(valor.toFixed(2)) + ')" class="' + classeBotaoOpcao(false) + '">' + rotulo + ' · R$ ' + formatarDinheiro(valor) + '</button>'
+      ).join('');
+      document.getElementById('receberValor').value = g.saldo.toFixed(2);
+      atualizarPreviaReceber();
+      openModal('modalReceber');
+    }
+    function definirValorReceber(valor) {
+      document.getElementById('receberValor').value = Number(valor).toFixed(2);
+      atualizarPreviaReceber();
+    }
+    function atualizarPreviaReceber() {
+      if (!receberEstado) return;
+      const g = agruparFiados()[receberEstado.chave];
+      const valor = parseFloat(document.getElementById('receberValor').value) || 0;
+      const depois = Math.max(0, (g ? g.saldo : 0) - valor);
+      document.getElementById('receberPrevia').innerText = depois > 0.005
+        ? 'Depois desse recebimento, fica devendo R$ ' + formatarDinheiro(depois) + '.'
+        : 'Com esse recebimento, a conta fica zerada! 🎉';
+    }
+    function confirmarRecebimento() {
+      if (!receberEstado) return;
+      const valor = parseFloat(document.getElementById('receberValor').value);
+      if (!Number.isFinite(valor) || valor <= 0) { alert('Digite o valor recebido.'); return; }
+      let resto = valor;
+      const agora = new Date().toISOString();
+      const contas = vendas
+        .filter(v => v.pagamento === 'Fiado' && !v.pagoFiado && chaveCliente(v.cliente) === receberEstado.chave)
+        .sort((a, b) => String(a.dataIso).localeCompare(String(b.dataIso)));
+      for (const v of contas) {
+        if (resto <= 0.005) break;
+        const saldoItem = saldoVenda(v);
+        const aplicado = Math.min(resto, saldoItem);
+        v.valorPagoFiado = Number(((v.valorPagoFiado || 0) + aplicado).toFixed(2));
+        if (!Array.isArray(v.pagamentos)) v.pagamentos = [];
+        v.pagamentos.push({ em: agora, valor: Number(aplicado.toFixed(2)) });
+        if (saldoVenda(v) <= 0.005) { v.pagoFiado = true; v.quitadoEm = agora; }
+        resto = Number((resto - aplicado).toFixed(2));
+      }
+      salvarTudo();
+      closeModal('modalReceber');
+      alert('Baixa efetuada com sucesso!');
+    }
+    // Compatibilidade: nome antigo usado na tela de fiados.
+    function darBaixaFiadoCliente(cliente) { abrirReceber(chaveCliente(cliente)); }
+
+    function limparBusca(id) {
+      const input = document.getElementById(id);
+      input.value = '';
+      if (id === 'buscaEstoque') renderizarEstoque(); else renderizarListaVitrine();
+      input.focus();
+    }
+    function termoBusca(id) {
+      const input = document.getElementById(id);
+      return input ? normalizarNomeSync(input.value) : '';
+    }
+
 
     checarSessao();
   </script>
