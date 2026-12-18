@@ -19,6 +19,73 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* ===== DESKTOP (telas largas) =====
+       Só acima de 1100px: iPad, iPhone, Android e mobile em geral
+       continuam exatamente como estavam. */
+    @media (min-width: 1100px) {
+      body { padding-bottom: 0; }
+
+      /* Navegação vira barra lateral fixa */
+      body > nav {
+        top: 0; bottom: 0; left: 0; right: auto;
+        width: 232px; max-width: none; margin: 0;
+        flex-direction: column; justify-content: flex-start;
+        gap: 6px; padding: 96px 16px 24px;
+        border-top: 0; border-right: 1px solid rgb(228 228 231);
+      }
+      .dark body > nav { border-right-color: rgb(82 82 91 / 0.8); }
+      body > nav > button {
+        flex-direction: row; align-items: center; justify-content: flex-start;
+        gap: 12px; width: 100%; padding: 13px 16px;
+        border-radius: 14px; font-size: 14px; font-weight: 700;
+        text-align: left; transition: background-color .2s, color .2s;
+      }
+      body > nav > button:hover { background: rgb(16 185 129 / 0.10); }
+      body > nav > button > span:first-child { font-size: 19px; line-height: 1; }
+
+      /* Cabeçalho e conteúdo ocupam o resto da tela */
+      body > header, body > main { margin-left: 232px; }
+      body > header { padding: 18px 40px; }
+      body > header > div { max-width: 1280px; }
+      body > header img { height: 40px; }
+      body > main {
+        max-width: 1280px; padding: 36px 40px 56px;
+      }
+      body > main h2 { font-size: 24px; }
+
+      /* Resumo em grade de duas colunas */
+      #abaResumo {
+        display: grid; grid-template-columns: 1fr 1fr;
+        gap: 20px; align-items: start;
+      }
+      #abaResumo > * { margin-top: 0 !important; }
+      #abaResumo > div:first-child { grid-column: 1 / -1; }
+      #abaResumo .grid { gap: 20px; }
+      #totalRecebidoPeriodo, #totalLucroPeriodo, #totalFiadoPeriodo { font-size: 28px; }
+
+      /* Listas em grade, aproveitando a largura */
+      #listaEstoque, #listaVitrine, #historicoVendas,
+      #listaFiados, #listaBoletos, #listaBanners {
+        display: grid; grid-template-columns: repeat(2, 1fr);
+        gap: 16px; align-items: start;
+      }
+      #listaEstoque > *, #listaVitrine > *, #historicoVendas > *,
+      #listaFiados > *, #listaBoletos > *, #listaBanners > * {
+        margin-top: 0 !important;
+      }
+      @media (min-width: 1500px) {
+        #listaEstoque, #listaVitrine { grid-template-columns: repeat(3, 1fr); }
+      }
+
+      /* Formulários e modais com largura confortável */
+      #formVitrine, #formBanner { max-width: 880px; margin-left: auto; margin-right: auto; padding: 32px; }
+      body > div[id^="modal"] > div { max-width: 640px; padding: 32px; }
+
+      /* Login com presença de desktop */
+      #telaLogin > div { max-width: 440px; padding: 44px; }
+      #telaLogin h2 { font-size: 28px; }
+    }
   </style>
 </head>
 <body class="bg-zinc-50 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 min-h-screen pb-28 antialiased relative overflow-x-hidden transition-colors duration-300">
