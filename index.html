@@ -22,40 +22,52 @@
 
     /* ===== DESKTOP (telas largas) =====
        Só acima de 1100px: iPad, iPhone, Android e mobile em geral
-       continuam exatamente como estavam. */
+       continuam exatamente como estavam.
+       ATENÇÃO especificidade: as classes utilitárias do Tailwind
+       (.max-w-md, .mx-auto, .right-0, .pb-28, .flex-col...) vencem
+       seletores só de elemento (body > nav). Por isso os seletores
+       abaixo usam [class] para ganhar das utilitárias sem !important. */
     @media (min-width: 1100px) {
-      body { padding-bottom: 0; }
+      /* Reserva o espaço da barra lateral; cabeçalho e conteúdo
+         centralizam no espaço que sobra. */
+      body[class] { padding-bottom: 0; padding-left: 232px; }
 
-      /* Navegação vira barra lateral fixa */
-      body > nav {
+      /* Navegação vira barra lateral fixa à esquerda */
+      body > nav[class] {
         top: 0; bottom: 0; left: 0; right: auto;
         width: 232px; max-width: none; margin: 0;
         flex-direction: column; justify-content: flex-start;
-        gap: 6px; padding: 96px 16px 24px;
+        gap: 6px; padding: 28px 16px 24px;
         border-top: 0; border-right: 1px solid rgb(228 228 231);
       }
-      .dark body > nav { border-right-color: rgb(82 82 91 / 0.8); }
-      body > nav > button {
+      .dark body > nav[class] { border-right-color: rgb(82 82 91 / 0.8); }
+      body > nav[class]::before {
+        content: ""; display: block; height: 44px; margin: 0 8px 22px;
+        background: url('logo-claro.png') left center / contain no-repeat;
+      }
+      .dark body > nav[class]::before { background-image: url('logo-escuro.png'); }
+      body > nav > button[class] {
         flex-direction: row; align-items: center; justify-content: flex-start;
         gap: 12px; width: 100%; padding: 13px 16px;
         border-radius: 14px; font-size: 14px; font-weight: 700;
         text-align: left; transition: background-color .2s, color .2s;
       }
-      body > nav > button:hover { background: rgb(16 185 129 / 0.10); }
+      body > nav > button[class]:hover { background: rgb(16 185 129 / 0.10); }
       body > nav > button > span:first-child { font-size: 19px; line-height: 1; }
 
       /* Cabeçalho e conteúdo ocupam o resto da tela */
-      body > header, body > main { margin-left: 232px; }
-      body > header { padding: 18px 40px; }
-      body > header > div { max-width: 1280px; }
-      body > header img { height: 40px; }
-      body > main {
-        max-width: 1280px; padding: 36px 40px 56px;
+      body > header[class] { padding: 18px 40px; }
+      body > header > div[class] { max-width: 1280px; }
+      body > header img[class] { height: 40px; }
+      body > main[class] {
+        max-width: 1280px; margin-left: auto; margin-right: auto;
+        padding: 36px 40px 56px;
       }
-      body > main h2 { font-size: 24px; }
+      #abaEstoque h2, #abaVendas h2, #abaFiados h2,
+      #abaBoletos h2, #abaVitrine h2, #abaBanner h2 { font-size: 24px; }
 
-      /* Resumo em grade de duas colunas */
-      #abaResumo {
+      /* Resumo em grade de duas colunas (sem vencer o .hidden) */
+      #abaResumo:not(.hidden) {
         display: grid; grid-template-columns: 1fr 1fr;
         gap: 20px; align-items: start;
       }
@@ -80,7 +92,7 @@
 
       /* Formulários e modais com largura confortável */
       #formVitrine, #formBanner { max-width: 880px; margin-left: auto; margin-right: auto; padding: 32px; }
-      body > div[id^="modal"] > div { max-width: 640px; padding: 32px; }
+      body > div[id^="modal"] > div[class] { max-width: 640px; padding: 32px; }
 
       /* Login com presença de desktop */
       #telaLogin > div { max-width: 440px; padding: 44px; }
