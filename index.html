@@ -398,7 +398,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Valor Total (R$)</label>
-            <input type="number" id="valorVenda" step="0.01" placeholder="0,00" oninput="atualizarPreviaFiado()" required class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-emerald-600 dark:text-emerald-400 font-extrabold rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+            <input type="number" id="valorVenda" step="0.01" placeholder="0,00" oninput="renderizarOpcoesFiado()" required class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-emerald-600 dark:text-emerald-400 font-extrabold rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
           </div>
         </div>
         <div>
@@ -421,7 +421,7 @@
             <p class="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">Se preencher, a cobrança abre direto na conversa dela. Sem número, abre pra escolher o contato.</p>
           </div>
           <div>
-            <span class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Em quantas vezes?</span>
+            <span class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Em quantas vezes? <span class="normal-case text-emerald-600 dark:text-emerald-400">Sem juros · parcela mínima de R$ 100</span></span>
             <div id="fiadoParcelasBotoes" class="flex flex-wrap gap-2"></div>
           </div>
           <div>
@@ -1410,7 +1410,7 @@
       const qtd = parseInt(document.getElementById('qtdVenda').value) || 1;
       const p = produtos.find(item => item.id === idProd);
       if(p) document.getElementById('valorVenda').value = (p.venda * qtd).toFixed(2);
-      atualizarPreviaFiado();
+      renderizarOpcoesFiado();
     }
 
     function salvarVenda(e) {
@@ -2145,7 +2145,22 @@
     // cobrancas[{em,tom,valor}]. Fiados antigos/importados sem esses campos
     // continuam valendo: backupParcelas vira o nº de parcelas e a falta de
     // vencimentos aparece como "sem data".
-    const OPCOES_PARCELAS_FIADO = [1, 2, 3, 4, 5, 6, 10, 12];
+    const PARCELA_MINIMA_FIADO = 100;
+    // Regra do Murilo (18/12/2026): fiado sem juros, parcela mínima de
+    // R$ 100 (ex.: R$ 200 -> no máximo 2x; R$ 350 -> até 3x). Raquetes
+    // seguem o valor delas respeitando o mínimo, e raquete AMA libera
+    // até 12x sem juros.
+    function ehRaqueteAma(nome) {
+      const n = String(nome || '').toLowerCase();
+      return n.includes('ama') && (n.includes('raquete') || /kronos|medusa|proteo|ivory|athena/.test(n));
+    }
+    function opcoesParcelasFiado(total, nomeProduto) {
+      const opcoes = [1];
+      for (let n = 2; n <= 12; n++) {
+        if (total > 0 && (total / n >= PARCELA_MINIMA_FIADO || ehRaqueteAma(nomeProduto))) opcoes.push(n);
+      }
+      return opcoes;
+    }
     const TONS_COBRANCA = [
       { id: 'leve', rotulo: 'Leve 😊' },
       { id: 'direto', rotulo: 'Direto' },
@@ -2345,7 +2360,12 @@
         : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-600 hover:border-amber-500');
     }
     function renderizarOpcoesFiado() {
-      document.getElementById('fiadoParcelasBotoes').innerHTML = OPCOES_PARCELAS_FIADO.map(n =>
+      const total = parseFloat(document.getElementById('valorVenda').value) || 0;
+      const idProd = parseInt(document.getElementById('selectProdutoVenda').value);
+      const produto = produtos.find(item => item.id === idProd);
+      const opcoes = opcoesParcelasFiado(total, produto ? produto.nome : '');
+      if (!opcoes.includes(fiadoParcelasSelecionadas)) fiadoParcelasSelecionadas = 1;
+      document.getElementById('fiadoParcelasBotoes').innerHTML = opcoes.map(n =>
         '<button type="button" onclick="selecionarParcelasFiado(' + n + ')" class="' + classeBotaoOpcao(n === fiadoParcelasSelecionadas) + '">' + (n === 1 ? 'À vista' : n + 'x') + '</button>'
       ).join('');
       const venc = [['7dias', 'Em 7 dias'], ['15dias', 'Em 15 dias'], ['1mes', 'Em 1 mês'], ['semdata', 'Sem data']];
@@ -2379,7 +2399,7 @@
       const primeira = primeiraDataFiado();
       const quando = primeira ? ' · 1ª vence em ' + primeira.toLocaleDateString('pt-BR') : ' · sem data de vencimento';
       el.innerText = total > 0
-        ? (n === 1 ? 'À vista: R$ ' + formatarDinheiro(total) : n + 'x de R$ ' + formatarDinheiro(total / n)) + quando
+        ? (n === 1 ? 'À vista: R$ ' + formatarDinheiro(total) : n + 'x de R$ ' + formatarDinheiro(total / n) + ' sem juros') + quando
         : 'Escolha o produto e o valor para ver a prévia.';
     }
     function resetarOpcoesFiado() {
