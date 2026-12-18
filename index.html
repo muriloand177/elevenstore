@@ -18,7 +18,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; display: flex; flex-direction: column; }
+    body > main { width: 100%; flex: 1 0 auto; }
+    body > footer { margin-top: auto; }
 
     /* ===== DESKTOP (telas largas) =====
        Só acima de 1100px: iPad, iPhone, Android e mobile em geral
@@ -93,6 +95,13 @@
       /* Formulários e modais com largura confortável */
       #formVitrine, #formBanner { max-width: 880px; margin-left: auto; margin-right: auto; padding: 32px; }
       body > div[id^="modal"] > div[class] { max-width: 640px; padding: 32px; }
+
+      /* Boletos em destaque no Resumo, campeões em largura total */
+      #resumoAcoes, #resumoBoletos, #resumoCampeoes { grid-column: 1 / -1; }
+      #listaCampeoes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 32px; }
+      #listaCampeoes > * { margin-top: 0 !important; }
+      /* Assinatura coladinha no rodapé */
+      body > footer[class] { padding-top: 18px; padding-bottom: 18px; }
 
       /* Login com presença de desktop */
       #telaLogin > div { max-width: 440px; padding: 44px; }
@@ -187,7 +196,7 @@
         <span class="text-2xl drop-shadow-sm">⏳</span>
       </div>
 
-      <div class="flex gap-2">
+      <div id="resumoAcoes" class="flex gap-2">
         <button onclick="fecharMesAtual()" class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 text-white font-extrabold text-xs py-3 rounded-2xl shadow-lg border border-emerald-400/30 transition flex items-center justify-center gap-2">
           <span>🔒 Fechar Mês Selecionado</span>
         </button>
@@ -196,14 +205,7 @@
         </button>
       </div>
 
-      <section class="bg-white dark:bg-zinc-800/90 p-5 rounded-2xl border border-zinc-200 dark:border-zinc-600/70 shadow-sm dark:shadow-md transition-colors">
-        <h2 class="text-xs font-bold text-zinc-500 dark:text-zinc-300 tracking-wider uppercase mb-4 flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400"></span> Campeões de Lucro Limpo
-        </h2>
-        <div id="listaCampeoes" class="space-y-3.5"></div>
-      </section>
-
-      <section class="bg-white dark:bg-zinc-800/90 p-5 rounded-2xl border border-zinc-200 dark:border-zinc-600/70 shadow-sm dark:shadow-md transition-colors">
+      <section id="resumoBoletos" class="bg-white dark:bg-zinc-800/90 p-5 rounded-2xl border border-zinc-200 dark:border-zinc-600/70 shadow-sm dark:shadow-md transition-colors">
         <div class="flex justify-between items-center mb-2.5">
           <h2 class="text-xs font-bold text-zinc-500 dark:text-zinc-300 tracking-wider uppercase flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-orange-500 dark:bg-orange-400"></span> Boletos a Pagar
@@ -211,6 +213,13 @@
           <span id="badgeBoletosPendentes" class="text-[10px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-200 dark:border-amber-500/40 px-2.5 py-0.5 rounded-full">0 pendentes</span>
         </div>
         <p id="resumoBoletosTexto" class="text-xs text-zinc-500 dark:text-zinc-300">Nenhum boleto cadastrado.</p>
+      </section>
+
+      <section id="resumoCampeoes" class="bg-white dark:bg-zinc-800/90 p-5 rounded-2xl border border-zinc-200 dark:border-zinc-600/70 shadow-sm dark:shadow-md transition-colors">
+        <h2 class="text-xs font-bold text-zinc-500 dark:text-zinc-300 tracking-wider uppercase mb-4 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400"></span> Campeões de Lucro Limpo
+        </h2>
+        <div id="listaCampeoes" class="space-y-3.5"></div>
       </section>
     </div>
 
