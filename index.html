@@ -315,6 +315,108 @@
       </div>
     </div>
 
+    <div id="abaBanner" class="space-y-5 hidden">
+      <div class="flex justify-between items-center px-1">
+        <div>
+          <h2 class="text-lg font-extrabold text-zinc-900 dark:text-white">Banner do site</h2>
+          <p class="text-xs text-zinc-500 dark:text-zinc-300">Os slides grandes que passam na página inicial da loja</p>
+        </div>
+        <button type="button" onclick="novoBanner()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition shadow-md flex items-center gap-1">
+          <span>+ Novo banner</span>
+        </button>
+      </div>
+
+      <p class="text-xs text-zinc-500 dark:text-zinc-300 bg-white dark:bg-zinc-800/90 border border-zinc-200 dark:border-zinc-600/70 rounded-2xl p-4 leading-relaxed">
+        Troque a foto e as palavras sem medo: o sistema corta a foto no formato certo e escurece atrás do texto sozinho.
+        No máximo <b class="text-zinc-800 dark:text-white">5 banners</b>, e sempre pelo menos <b class="text-zinc-800 dark:text-white">1 ligado</b> — assim a página inicial nunca fica em branco.
+      </p>
+
+      <form id="formBanner" onsubmit="salvarBanner(event)" class="bg-white dark:bg-zinc-800/90 p-5 rounded-2xl border border-zinc-200 dark:border-zinc-600/70 shadow-sm dark:shadow-md space-y-4 transition-colors">
+        <h3 id="tituloFormBanner" class="text-sm font-extrabold text-zinc-900 dark:text-white">Novo banner</h3>
+        <input type="hidden" id="bannerId">
+        <div>
+          <label for="bannerFoto" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Foto do banner (deitada, larga)</label>
+          <input type="file" id="bannerFoto" accept="image/jpeg,image/png,image/webp,image/avif" onchange="mostrarPreviewFotoBanner(event)" class="block w-full text-xs text-zinc-500 dark:text-zinc-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 dark:file:bg-emerald-900/80 file:text-emerald-700 dark:file:text-emerald-300 hover:file:bg-emerald-100 dark:hover:file:bg-emerald-800 cursor-pointer transition">
+          <p id="bannerFotoAviso" class="hidden text-[11px] font-semibold text-amber-600 dark:text-amber-400 mt-1.5"></p>
+          <p class="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">Pode escolher direto do celular: a foto é cortada no formato do banner automaticamente.</p>
+        </div>
+        <div>
+          <span class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Selo (etiqueta colorida)</span>
+          <div id="bannerSelos" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div>
+          <label for="bannerTitulo" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Título grande * <span id="bannerTituloContador" class="normal-case font-semibold text-zinc-400"></span></label>
+          <input type="text" id="bannerTitulo" maxlength="40" oninput="atualizarPreviaBanner()" placeholder="Ex: Semana da Raquete AMA" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+        </div>
+        <div>
+          <label for="bannerTexto" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Textinho de apoio <span id="bannerTextoContador" class="normal-case font-semibold text-zinc-400"></span></label>
+          <input type="text" id="bannerTexto" maxlength="90" oninput="atualizarPreviaBanner()" placeholder="Ex: Raquetes AMA em até 12x sem juros." class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+        </div>
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label for="bannerBotaoTexto" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Texto do botão</label>
+            <select id="bannerBotaoTexto" onchange="atualizarPreviaBanner()" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+              <option>Ver raquetes de padel</option>
+              <option>Ver raquetes de beach tennis</option>
+              <option>Ver ofertas</option>
+              <option>Ver lançamentos</option>
+              <option>Ver produtos</option>
+              <option>Comprar agora</option>
+            </select>
+          </div>
+          <div>
+            <label for="bannerBotaoDestino" class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Botão leva para</label>
+            <select id="bannerBotaoDestino" class="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-white rounded-xl p-3.5 text-sm focus:outline-none focus:border-emerald-500 transition">
+              <option value="raquetes-de-padel">Raquetes de Padel</option>
+              <option value="raquetes-beach-tennis">Raquetes Beach Tennis</option>
+              <option value="acessorios">Acessórios</option>
+              <option value="vestuario">Vestuário</option>
+              <option value="lancamentos">Lançamentos</option>
+              <option value="ofertas">Ofertas</option>
+              <option value="mais-vendidos">Mais Vendidos</option>
+            </select>
+          </div>
+        </div>
+        <label class="flex items-center justify-between gap-3 bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 rounded-xl p-3.5 cursor-pointer">
+          <span>
+            <span class="block text-sm font-bold text-zinc-800 dark:text-zinc-100">Mostrar no site?</span>
+            <span class="block text-[11px] text-zinc-500 dark:text-zinc-400">Desligado, o banner fica guardado aqui e não aparece na loja.</span>
+          </span>
+          <input type="checkbox" id="bannerAtivo" class="peer sr-only" checked>
+          <span class="relative w-11 h-6 shrink-0 rounded-full bg-zinc-300 dark:bg-zinc-600 transition peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5"></span>
+        </label>
+        <div>
+          <span class="block text-[11px] font-bold text-zinc-500 dark:text-zinc-300 uppercase mb-1.5">Prévia — assim fica no site</span>
+          <div class="relative rounded-2xl overflow-hidden bg-zinc-900 aspect-[16/7]">
+            <img id="bannerPreviaFoto" alt="" class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0" style="background:linear-gradient(90deg, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.5) 55%, transparent)"></div>
+            <div class="relative h-full flex flex-col justify-center px-5 max-w-[75%]">
+              <span id="bannerPreviaSelo" class="self-start text-[10px] font-bold uppercase tracking-widest bg-orange-500 text-white px-2 py-0.5 rounded-sm mb-2"></span>
+              <p id="bannerPreviaTitulo" class="text-white font-extrabold text-xl leading-tight uppercase"></p>
+              <p id="bannerPreviaTexto" class="text-white/85 text-xs mt-1.5"></p>
+              <span id="bannerPreviaBotao" class="self-start mt-3 bg-orange-500 text-white text-[11px] font-bold uppercase px-3.5 py-2 rounded-lg"></span>
+            </div>
+          </div>
+        </div>
+        <div id="bannerErro" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/60 rounded-xl p-3.5"></div>
+        <div id="bannerMensagem" class="hidden text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 rounded-xl p-3.5"></div>
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" id="btnCancelarEdicaoBanner" onclick="novoBanner()" class="hidden w-1/2 bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold py-3.5 rounded-xl text-xs transition">Cancelar edição</button>
+          <button type="submit" id="btnSalvarBanner" class="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold py-3.5 rounded-xl text-xs shadow-md transition disabled:opacity-60">Publicar banner</button>
+        </div>
+      </form>
+
+      <div>
+        <h3 class="text-xs font-bold text-zinc-500 dark:text-zinc-300 tracking-wider uppercase mb-3 px-1">Banners cadastrados</h3>
+        <div id="listaBanners" class="space-y-3.5">
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 px-1">Carregando banners...</p>
+        </div>
+        <button type="button" onclick="restaurarBannersOriginais()" class="w-full mt-4 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 font-bold text-xs py-3.5 rounded-xl transition">
+          ↩ Voltar pros banners originais
+        </button>
+      </div>
+    </div>
+
   </main>
 
   <nav class="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-zinc-800/95 backdrop-blur-lg border-t border-zinc-200 dark:border-zinc-600/80 py-3 px-3 flex justify-around max-w-md mx-auto z-20 transition-colors">
@@ -333,6 +435,10 @@
     <button id="btnAbaVitrine" onclick="trocarAba('abaVitrine')" class="flex flex-col items-center text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 text-[10px] transition gap-1">
       <span class="text-base">🏪</span>
       <span>Vitrine</span>
+    </button>
+    <button id="btnAbaBanner" onclick="trocarAba('abaBanner')" class="flex flex-col items-center text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 text-[10px] transition gap-1">
+      <span class="text-base">🖼️</span>
+      <span>Banner</span>
     </button>
     <button id="btnAbaFiados" onclick="trocarAba('abaFiados')" class="flex flex-col items-center text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 text-[10px] transition gap-1">
       <span class="text-base">📋</span>
@@ -1596,9 +1702,9 @@
     function closeModal(id) { document.getElementById(id).classList.remove('flex'); document.getElementById(id).classList.add('hidden'); }
 
     function trocarAba(abaId) {
-      ['abaResumo', 'abaEstoque', 'abaVendas', 'abaFiados', 'abaBoletos', 'abaVitrine'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['abaResumo', 'abaEstoque', 'abaVendas', 'abaFiados', 'abaBoletos', 'abaVitrine', 'abaBanner'].forEach(id => document.getElementById(id).classList.add('hidden'));
       document.getElementById(abaId).classList.remove('hidden');
-      const abasMap = { 'abaResumo': 'btnAbaResumo', 'abaVendas': 'btnAbaVendas', 'abaEstoque': 'btnAbaEstoque', 'abaFiados': 'btnAbaFiados', 'abaBoletos': 'btnAbaBoletos', 'abaVitrine': 'btnAbaVitrine' };
+      const abasMap = { 'abaResumo': 'btnAbaResumo', 'abaVendas': 'btnAbaVendas', 'abaEstoque': 'btnAbaEstoque', 'abaFiados': 'btnAbaFiados', 'abaBoletos': 'btnAbaBoletos', 'abaVitrine': 'btnAbaVitrine', 'abaBanner': 'btnAbaBanner' };
       
       const classeInativa = 'flex flex-col items-center text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 text-[10px] transition gap-1';
       const classeAtiva = 'flex flex-col items-center text-emerald-600 dark:text-emerald-400 font-bold text-[10px] gap-1';
@@ -1606,6 +1712,7 @@
       Object.values(abasMap).forEach(btnId => document.getElementById(btnId).className = classeInativa);
       document.getElementById(abasMap[abaId]).className = classeAtiva;
       if (abaId === 'abaVitrine') carregarVitrine();
+      if (abaId === 'abaBanner') { renderizarSelosBanner(); atualizarPreviaBanner(); carregarBanners(); }
     }
 
     // ===== Vitrine do site (tabela produtos + categorias/subcategorias) =====
@@ -2522,6 +2629,376 @@
     function termoBusca(id) {
       const input = document.getElementById(id);
       return input ? normalizarNomeSync(input.value) : '';
+    }
+
+
+    // ===== Banner do site (tabela banners) =====
+    // Editor guiado para leiga: foto cortada no formato, textos com
+    // limite, selo/botão/destino por escolha. Travas: máx. 5 banners,
+    // sempre pelo menos 1 ativo. Sem banners válidos no banco, o site
+    // usa os slides fixos dele (fallback) — nunca fica em branco.
+    const BANNERS_ORIGINAIS = [
+      { selo: 'Coleção 2026', titulo: 'Seu jogo em outro nível', texto: 'Raquetes de padel em carbono para quem quer controle e potência.', botao_texto: 'Ver raquetes de padel', botao_destino: 'raquetes-de-padel', imagem_url: 'https://elevenstoresite.vercel.app/assets/hero-padel.jpg', ordem: 1, ativo: true },
+      { selo: 'Beach Tennis', titulo: 'A areia é sua quadra', texto: 'Raquetes leves e precisas para dominar cada ponto.', botao_texto: 'Ver raquetes de beach tennis', botao_destino: 'raquetes-beach-tennis', imagem_url: 'https://elevenstoresite.vercel.app/assets/hero-beach.jpg', ordem: 2, ativo: true },
+      { selo: 'Ofertas', titulo: 'Equipamento completo', texto: 'Raquetes e acessórios com 10% de desconto no Pix.', botao_texto: 'Ver ofertas', botao_destino: 'ofertas', imagem_url: 'https://elevenstoresite.vercel.app/assets/hero-gear.jpg', ordem: 3, ativo: true }
+    ];
+    const BANNER_SELOS = ['Padel', 'Beach Tennis', 'Promoção', 'Novidade', 'Lançamento', 'Coleção 2026', 'Ofertas'];
+    const BANNER_MAX = 5;
+    let bannersSite = [];
+    let bannerSeloSelecionado = 'Promoção';
+    let bannerFotoAtualUrl = null;
+    let bannerSalvando = false;
+
+    function mostrarErroBanner(mensagem) {
+      const el = document.getElementById('bannerErro');
+      el.innerText = mensagem;
+      el.classList.remove('hidden');
+      document.getElementById('bannerMensagem').classList.add('hidden');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function mostrarMensagemBanner(mensagem) {
+      const el = document.getElementById('bannerMensagem');
+      el.innerText = mensagem;
+      el.classList.remove('hidden');
+      document.getElementById('bannerErro').classList.add('hidden');
+    }
+    function limparAvisosBanner() {
+      document.getElementById('bannerErro').classList.add('hidden');
+      document.getElementById('bannerMensagem').classList.add('hidden');
+    }
+
+    async function carregarBanners() {
+      if (!supabaseClient) {
+        mostrarErroBanner('A conexão com o banco de dados não está disponível. Recarregue a página e tente de novo.');
+        return;
+      }
+      const { data, error } = await supabaseClient.from('banners')
+        .select('id, selo, titulo, texto, botao_texto, botao_destino, imagem_url, ordem, ativo')
+        .order('ordem', { ascending: true }).order('id', { ascending: true });
+      if (error) {
+        document.getElementById('listaBanners').innerHTML = '<p class="text-xs text-zinc-500 dark:text-zinc-400 px-1">Não foi possível carregar os banners. Se o editor acabou de ser instalado, o Murilo precisa rodar o SQL dos banners no Supabase uma vez.</p>';
+        return;
+      }
+      bannersSite = data || [];
+      renderizarListaBanners();
+      atualizarPreviaBanner();
+    }
+
+    function renderizarSelosBanner() {
+      const el = document.getElementById('bannerSelos');
+      const classeBase = 'px-3.5 py-2 rounded-xl text-xs font-bold border transition ';
+      el.innerHTML = BANNER_SELOS.map(selo => {
+        const classe = selo === bannerSeloSelecionado
+          ? classeBase + 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white border-transparent shadow-md'
+          : classeBase + 'bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-300 dark:border-zinc-600 hover:border-emerald-500';
+        return '<button type="button" onclick="selecionarSeloBanner(\'' + selo + '\')" class="' + classe + '">' + escaparHtmlVitrine(selo) + '</button>';
+      }).join('');
+    }
+    function selecionarSeloBanner(selo) {
+      bannerSeloSelecionado = selo;
+      renderizarSelosBanner();
+      atualizarPreviaBanner();
+    }
+
+    function atualizarPreviaBanner() {
+      const titulo = document.getElementById('bannerTitulo').value;
+      const texto = document.getElementById('bannerTexto').value;
+      document.getElementById('bannerTituloContador').innerText = '(' + titulo.length + '/40)';
+      document.getElementById('bannerTextoContador').innerText = '(' + texto.length + '/90)';
+      document.getElementById('bannerPreviaSelo').innerText = bannerSeloSelecionado || 'ElevenStore';
+      document.getElementById('bannerPreviaTitulo').innerText = titulo || 'Título do banner';
+      document.getElementById('bannerPreviaTexto').innerText = texto;
+      document.getElementById('bannerPreviaBotao').innerText = document.getElementById('bannerBotaoTexto').value;
+      const foto = document.getElementById('bannerPreviaFoto');
+      if (bannerFotoAtualUrl && foto.getAttribute('src') !== bannerFotoAtualUrl) foto.src = bannerFotoAtualUrl;
+    }
+
+    function novoBanner() {
+      document.getElementById('bannerId').value = '';
+      document.getElementById('tituloFormBanner').innerText = 'Novo banner';
+      document.getElementById('btnCancelarEdicaoBanner').classList.add('hidden');
+      document.getElementById('bannerTitulo').value = '';
+      document.getElementById('bannerTexto').value = '';
+      document.getElementById('bannerFoto').value = '';
+      document.getElementById('bannerFotoAviso').classList.add('hidden');
+      document.getElementById('bannerAtivo').checked = true;
+      bannerFotoAtualUrl = null;
+      document.getElementById('bannerPreviaFoto').removeAttribute('src');
+      bannerSeloSelecionado = 'Promoção';
+      renderizarSelosBanner();
+      limparAvisosBanner();
+      atualizarPreviaBanner();
+    }
+
+    function editarBanner(id) {
+      const banner = bannersSite.find(item => Number(item.id) === Number(id));
+      if (!banner) return;
+      document.getElementById('bannerId').value = banner.id;
+      document.getElementById('tituloFormBanner').innerText = 'Editar banner';
+      document.getElementById('btnCancelarEdicaoBanner').classList.remove('hidden');
+      document.getElementById('bannerTitulo').value = banner.titulo || '';
+      document.getElementById('bannerTexto').value = banner.texto || '';
+      document.getElementById('bannerFoto').value = '';
+      document.getElementById('bannerFotoAviso').classList.add('hidden');
+      document.getElementById('bannerAtivo').checked = banner.ativo !== false;
+      const botaoTexto = document.getElementById('bannerBotaoTexto');
+      if ([...botaoTexto.options].some(o => o.value === banner.botao_texto)) botaoTexto.value = banner.botao_texto;
+      const destino = document.getElementById('bannerBotaoDestino');
+      if ([...destino.options].some(o => o.value === banner.botao_destino)) destino.value = banner.botao_destino;
+      bannerSeloSelecionado = BANNER_SELOS.includes(banner.selo) ? banner.selo : 'Promoção';
+      bannerFotoAtualUrl = banner.imagem_url || null;
+      renderizarSelosBanner();
+      limparAvisosBanner();
+      atualizarPreviaBanner();
+      document.getElementById('formBanner').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderizarListaBanners() {
+      const el = document.getElementById('listaBanners');
+      if (bannersSite.length === 0) {
+        el.innerHTML = '<div class="text-center py-12 bg-zinc-50 dark:bg-zinc-800/80 rounded-3xl border border-dashed border-zinc-300 dark:border-zinc-600 p-6"><span class="text-3xl">🖼️</span><p class="text-sm font-bold text-zinc-700 dark:text-zinc-200 mt-2">Nenhum banner cadastrado</p><p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">O site está mostrando os banners originais. Cadastre o primeiro no formulário acima.</p></div>';
+        return;
+      }
+      el.innerHTML = bannersSite.map((banner, indice) => {
+        const id = Number(banner.id);
+        const foto = banner.imagem_url
+          ? '<img src="' + escaparHtmlVitrine(banner.imagem_url) + '" alt="" class="w-24 h-14 rounded-xl object-cover border border-zinc-200 dark:border-zinc-600 shrink-0">'
+          : '<div class="w-24 h-14 rounded-xl bg-zinc-100 dark:bg-zinc-700 flex items-center justify-center text-xl shrink-0">🖼️</div>';
+        const estado = banner.ativo
+          ? '<span class="text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full">No site</span>'
+          : '<span class="text-[10px] font-bold bg-zinc-200 dark:bg-zinc-700 text-zinc-500 dark:text-zinc-300 px-2 py-0.5 rounded-full">Oculto</span>';
+        return '<div class="bg-white dark:bg-zinc-800/90 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-600/70 shadow-sm space-y-3">'
+          + '<div class="flex gap-3.5 items-center">' + foto
+          + '<div class="min-w-0 flex-1"><p class="font-bold text-zinc-800 dark:text-zinc-100 text-sm truncate">' + (indice + 1) + 'º · ' + escaparHtmlVitrine(banner.titulo) + '</p>'
+          + '<p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">' + escaparHtmlVitrine(banner.selo || '') + ' · ' + escaparHtmlVitrine(banner.texto || '') + '</p>'
+          + '<div class="mt-1.5">' + estado + '</div></div></div>'
+          + '<div class="flex flex-wrap gap-2">'
+          + '<button type="button" onclick="moverBanner(' + id + ', -1)" ' + (indice === 0 ? 'disabled' : '') + ' class="bg-zinc-100 dark:bg-zinc-700 disabled:opacity-40 text-zinc-700 dark:text-zinc-200 font-bold text-[11px] px-3 py-2 rounded-lg">↑ Subir</button>'
+          + '<button type="button" onclick="moverBanner(' + id + ', 1)" ' + (indice === bannersSite.length - 1 ? 'disabled' : '') + ' class="bg-zinc-100 dark:bg-zinc-700 disabled:opacity-40 text-zinc-700 dark:text-zinc-200 font-bold text-[11px] px-3 py-2 rounded-lg">↓ Descer</button>'
+          + '<button type="button" onclick="editarBanner(' + id + ')" class="bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold text-[11px] px-3 py-2 rounded-lg">✏️ Editar</button>'
+          + '<button type="button" onclick="alternarBanner(' + id + ')" class="bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-bold text-[11px] px-3 py-2 rounded-lg">' + (banner.ativo ? 'Ocultar' : 'Mostrar') + '</button>'
+          + '<button type="button" onclick="excluirBanner(' + id + ')" class="bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 font-bold text-[11px] px-3 py-2 rounded-lg">Excluir</button>'
+          + '</div></div>';
+      }).join('');
+    }
+
+    function ativosBanner() { return bannersSite.filter(b => b.ativo).length; }
+
+    async function alternarBanner(id) {
+      const banner = bannersSite.find(item => Number(item.id) === Number(id));
+      if (!banner) return;
+      if (banner.ativo && ativosBanner() <= 1) {
+        alert('Esse é o único banner ligado. Ligue outro antes de ocultar este — a página inicial não pode ficar sem banner.');
+        return;
+      }
+      const { error } = await supabaseClient.from('banners')
+        .update({ ativo: !banner.ativo, atualizado_em: new Date().toISOString() }).eq('id', id);
+      if (error) { mostrarErroBanner(mensagemErroSupabaseVitrine(error, 'alterar o banner')); return; }
+      banner.ativo = !banner.ativo;
+      renderizarListaBanners();
+      mostrarMensagemBanner(banner.ativo ? 'Pronto! Banner visível no site.' : 'Pronto! Banner ocultado do site.');
+    }
+
+    async function excluirBanner(id) {
+      const banner = bannersSite.find(item => Number(item.id) === Number(id));
+      if (!banner) return;
+      if (banner.ativo && ativosBanner() <= 1) {
+        alert('Esse é o único banner ligado. Ligue outro antes de excluir este — a página inicial não pode ficar sem banner.');
+        return;
+      }
+      if (!confirm('Excluir o banner “' + banner.titulo + '”?')) return;
+      const { error } = await supabaseClient.from('banners').delete().eq('id', id);
+      if (error) { mostrarErroBanner(mensagemErroSupabaseVitrine(error, 'excluir o banner')); return; }
+      bannersSite = bannersSite.filter(item => Number(item.id) !== Number(id));
+      renderizarListaBanners();
+      mostrarMensagemBanner('Banner excluído.');
+    }
+
+    async function moverBanner(id, direcao) {
+      const indice = bannersSite.findIndex(item => Number(item.id) === Number(id));
+      const outro = indice + direcao;
+      if (indice < 0 || outro < 0 || outro >= bannersSite.length) return;
+      const a = bannersSite[indice];
+      const b = bannersSite[outro];
+      const ordemA = a.ordem;
+      const ordemB = b.ordem === ordemA ? ordemA + direcao : b.ordem;
+      const agora = new Date().toISOString();
+      const r1 = await supabaseClient.from('banners').update({ ordem: ordemB, atualizado_em: agora }).eq('id', a.id);
+      const r2 = await supabaseClient.from('banners').update({ ordem: ordemA, atualizado_em: agora }).eq('id', b.id);
+      if (r1.error || r2.error) { mostrarErroBanner('Não consegui mudar a ordem agora. Tente de novo.'); await carregarBanners(); return; }
+      a.ordem = ordemB;
+      b.ordem = ordemA;
+      bannersSite.sort((x, y) => (x.ordem - y.ordem) || (x.id - y.id));
+      renderizarListaBanners();
+    }
+
+    function mostrarPreviewFotoBanner(event) {
+      const arquivo = event.target.files && event.target.files[0];
+      if (!arquivo) return;
+      if (!arquivo.type || !arquivo.type.startsWith('image/')) {
+        event.target.value = '';
+        mostrarErroBanner('Esse arquivo não é uma foto. Escolha uma imagem (JPG, PNG, WebP ou AVIF).');
+        return;
+      }
+      limparAvisosBanner();
+      const url = URL.createObjectURL(arquivo);
+      const img = new Image();
+      img.onload = function () {
+        const aviso = document.getElementById('bannerFotoAviso');
+        if (img.naturalWidth < 1000) {
+          aviso.innerText = '⚠️ Essa foto é pequena (' + img.naturalWidth + 'px de largura) e pode ficar borrada no banner. Se tiver uma maior, vale trocar.';
+          aviso.classList.remove('hidden');
+        } else {
+          aviso.classList.add('hidden');
+        }
+        bannerFotoAtualUrl = url;
+        document.getElementById('bannerPreviaFoto').src = url;
+      };
+      img.src = url;
+    }
+
+    // Corta a foto no formato do banner (1600x700, paisagem larga),
+    // aproveitando o centro da imagem, e reduz antes do upload.
+    async function prepararFotoBanner(arquivo) {
+      let bitmap = null;
+      try { bitmap = await createImageBitmap(arquivo, { imageOrientation: 'from-image' }); }
+      catch (e) { try { bitmap = await createImageBitmap(arquivo); } catch (e2) { bitmap = null; } }
+      let fonte = bitmap;
+      let larguraOrigem;
+      let alturaOrigem;
+      if (bitmap) {
+        larguraOrigem = bitmap.width;
+        alturaOrigem = bitmap.height;
+      } else {
+        fonte = await new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(arquivo);
+          const img = new Image();
+          img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('foto-invalida')); };
+          img.src = url;
+        });
+        larguraOrigem = fonte.naturalWidth;
+        alturaOrigem = fonte.naturalHeight;
+      }
+      const alvoLargura = 1600;
+      const alvoAltura = 700;
+      const proporcaoAlvo = alvoLargura / alvoAltura;
+      let corteLargura = larguraOrigem;
+      let corteAltura = Math.round(larguraOrigem / proporcaoAlvo);
+      if (corteAltura > alturaOrigem) {
+        corteAltura = alturaOrigem;
+        corteLargura = Math.round(alturaOrigem * proporcaoAlvo);
+      }
+      const corteX = Math.round((larguraOrigem - corteLargura) / 2);
+      const corteY = Math.round((alturaOrigem - corteAltura) / 2);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.min(alvoLargura, corteLargura);
+      canvas.height = Math.round(canvas.width / proporcaoAlvo);
+      const contexto = canvas.getContext('2d');
+      contexto.fillStyle = '#111111';
+      contexto.fillRect(0, 0, canvas.width, canvas.height);
+      contexto.drawImage(fonte, corteX, corteY, corteLargura, corteAltura, 0, 0, canvas.width, canvas.height);
+      if (bitmap && bitmap.close) bitmap.close();
+      let blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.82));
+      if (!blob || blob.type !== 'image/webp') {
+        blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+      }
+      if (!blob) throw new Error('foto-invalida');
+      return { blob: blob, extensao: blob.type === 'image/webp' ? 'webp' : 'jpg', contentType: blob.type };
+    }
+
+    async function salvarBanner(event) {
+      event.preventDefault();
+      if (bannerSalvando) return;
+      if (!supabaseClient) {
+        mostrarErroBanner('A conexão com o banco de dados não está disponível. Recarregue a página e tente de novo.');
+        return;
+      }
+      const idEdicao = document.getElementById('bannerId').value;
+      const titulo = document.getElementById('bannerTitulo').value.trim().slice(0, 40);
+      const texto = document.getElementById('bannerTexto').value.trim().slice(0, 90);
+      const ativo = document.getElementById('bannerAtivo').checked;
+      const arquivo = document.getElementById('bannerFoto').files[0];
+      if (!titulo) { mostrarErroBanner('Escreva o título grande do banner.'); return; }
+      if (!idEdicao && bannersSite.length >= BANNER_MAX) {
+        mostrarErroBanner('Já são ' + BANNER_MAX + ' banners (o máximo). Exclua um antes de cadastrar outro.');
+        return;
+      }
+      if (!ativo && idEdicao) {
+        const atual = bannersSite.find(item => Number(item.id) === Number(idEdicao));
+        if (atual && atual.ativo && ativosBanner() <= 1) {
+          mostrarErroBanner('Esse é o único banner ligado. Ligue outro antes de ocultar este.');
+          return;
+        }
+      }
+      if (!arquivo && !bannerFotoAtualUrl) {
+        mostrarErroBanner('Escolha a foto do banner.');
+        return;
+      }
+      bannerSalvando = true;
+      const botao = document.getElementById('btnSalvarBanner');
+      botao.disabled = true;
+      botao.innerText = 'Publicando...';
+      let fotoEnviada = null;
+      try {
+        let imagemUrl = bannerFotoAtualUrl;
+        if (arquivo) {
+          const foto = await prepararFotoBanner(arquivo);
+          const caminho = 'banner/' + Date.now() + '-' + gerarSlugVitrine(titulo) + '.' + foto.extensao;
+          const { error: erroUpload } = await supabaseClient.storage
+            .from('produtos-imagens')
+            .upload(caminho, foto.blob, { contentType: foto.contentType, upsert: false });
+          if (erroUpload) throw erroUpload;
+          fotoEnviada = caminho;
+          imagemUrl = supabaseClient.storage.from('produtos-imagens').getPublicUrl(caminho).data.publicUrl;
+        }
+        const dados = {
+          selo: bannerSeloSelecionado,
+          titulo: titulo,
+          texto: texto,
+          botao_texto: document.getElementById('bannerBotaoTexto').value,
+          botao_destino: document.getElementById('bannerBotaoDestino').value,
+          imagem_url: imagemUrl,
+          ativo: ativo,
+          atualizado_em: new Date().toISOString()
+        };
+        let resultado;
+        if (idEdicao) {
+          resultado = await supabaseClient.from('banners').update(dados).eq('id', idEdicao).select().single();
+        } else {
+          dados.ordem = bannersSite.length ? Math.max(...bannersSite.map(b => Number(b.ordem) || 0)) + 1 : 1;
+          resultado = await supabaseClient.from('banners').insert(dados).select().single();
+        }
+        if (resultado.error) throw resultado.error;
+        await carregarBanners();
+        novoBanner();
+        mostrarMensagemBanner('Pronto! Banner publicado — já aparece no site.');
+      } catch (error) {
+        if (fotoEnviada) {
+          supabaseClient.storage.from('produtos-imagens').remove([fotoEnviada]).catch(function () {});
+        }
+        mostrarErroBanner(mensagemErroSupabaseVitrine(error, 'publicar o banner'));
+      } finally {
+        bannerSalvando = false;
+        botao.disabled = false;
+        botao.innerText = 'Publicar banner';
+      }
+    }
+
+    async function restaurarBannersOriginais() {
+      if (!confirm('Voltar pros 3 banners originais? Os banners atuais serão substituídos.')) return;
+      try {
+        const { error: erroApagar } = await supabaseClient.from('banners').delete().gte('id', 0);
+        if (erroApagar) throw erroApagar;
+        const { error: erroInserir } = await supabaseClient.from('banners').insert(BANNERS_ORIGINAIS);
+        if (erroInserir) throw erroInserir;
+        await carregarBanners();
+        novoBanner();
+        mostrarMensagemBanner('Pronto! Banners originais de volta no site.');
+      } catch (error) {
+        mostrarErroBanner(mensagemErroSupabaseVitrine(error, 'restaurar os banners'));
+        await carregarBanners();
+      }
     }
 
 
