@@ -134,7 +134,7 @@
   </div>
 
   <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-0 overflow-hidden opacity-5 transition-opacity">
-    <div class="w-[350px] h-[350px] bg-contain bg-center bg-no-repeat block dark:hidden opacity-30" style="background-image: url('logo.png');"></div>
+    <div class="w-[350px] h-[350px] bg-contain bg-center bg-no-repeat block dark:hidden opacity-30" style="background-image: url('logo-claro.png');"></div>
     <div class="w-[350px] h-[350px] bg-contain bg-center bg-no-repeat hidden dark:block" style="background-image: url('logo-escuro.png');"></div>
   </div>
 
@@ -943,6 +943,7 @@
       } catch (err) {
         console.warn('Não consegui sincronizar produtos da vitrine para o estoque:', err);
       }
+      await carregarReservasSite();
       renderizarTudo();
 
       supabaseClient
@@ -997,6 +998,40 @@
     // estoque atualiza a tabela (e o site) em segundo plano.
     let idsTabelaConhecidos = new Set();
     let cacheProdutosTabela = [];
+    // Reservas temporárias do site (trava de estoque, 15 min): produto_id -> qtd.
+    // Se a tabela ainda não existir (SQL não rodado), fica vazio e nada quebra.
+    let reservasSite = new Map();
+    async function carregarReservasSite() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient.from('reservas_estoque')
+          .select('produto_id, quantidade, expira_em')
+          .gt('expira_em', new Date().toISOString());
+        if (error) return;
+        reservasSite = new Map();
+        (data || []).forEach(r => {
+          const id = Number(r.produto_id);
+          reservasSite.set(id, (reservasSite.get(id) || 0) + (Number(r.quantidade) || 1));
+        });
+      } catch (err) { /* sem reservas: segue normal */ }
+    }
+    function seloReservaHtml(tabelaId) {
+      const qtd = reservasSite.get(Number(tabelaId)) || 0;
+      if (!qtd) return '';
+      return '<span class="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-700/60 px-2 py-0.5 rounded-md">⏳ Reservado no site (' + qtd + ')</span>';
+    }
+    // Ao vender na gestão, limpa as reservas daquele produto no site.
+    function limparReservasDoProduto(produto) {
+      if (!supabaseClient || !produto) return;
+      const tabelaId = produto.tabelaId !== undefined && produto.tabelaId !== null
+        ? Number(produto.tabelaId)
+        : (produto.origem === 'vitrine' ? Number(produto.id) : null);
+      if (!tabelaId) return;
+      reservasSite.delete(tabelaId);
+      supabaseClient.from('reservas_estoque').delete().eq('produto_id', tabelaId)
+        .then(({ error }) => { if (error) console.warn('Reservas do site não limpas:', error.message); })
+        .catch(() => {});
+    }
 
     function normalizarNomeSync(nome) {
       return String(nome || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -1350,7 +1385,7 @@
                   <span class="bg-emerald-50 dark:bg-emerald-950/90 border border-emerald-200 dark:border-emerald-700/60 text-emerald-600 dark:text-emerald-300 font-extrabold text-xs px-3 py-1 rounded-full shrink-0">Qtd: ${Number(p.estoque) || 0}</span>
                 </div>
                 <p class="text-xs text-zinc-500 dark:text-zinc-300 mt-1">Custo: <span class="text-rose-600 dark:text-rose-400 font-semibold">R$ ${Number(p.custo || 0).toFixed(2)}</span> | Venda: <span class="text-emerald-600 dark:text-emerald-400 font-bold">R$ ${Number(p.venda || 0).toFixed(2)}</span></p>
-                <div class="mt-1.5">${selo}</div>
+                <div class="mt-1.5 flex flex-wrap gap-1.5">${selo}${seloReservaHtml(p.tabelaId !== undefined && p.tabelaId !== null ? p.tabelaId : (p.origem === 'vitrine' ? p.id : null))}</div>
               </div>
             </div>
             <div class="flex justify-between items-center pt-2.5 border-t border-zinc-200 dark:border-zinc-700/60">
@@ -1642,7 +1677,7 @@
           novaVenda.cobrancas = [];
         }
         vendas.push(novaVenda);
-        salvarTudo(); refletirProdutoJsonNaTabela(p); closeModal('modalVenda'); e.target.reset();
+        salvarTudo(); refletirProdutoJsonNaTabela(p); limparReservasDoProduto(p); closeModal('modalVenda'); e.target.reset();
       } else { alert('Estoque insuficiente!'); }
     }
 
@@ -1913,6 +1948,7 @@
         })))) {
           salvarTudo();
         }
+        await carregarReservasSite();
         renderizarCategoriasVitrine();
         renderizarSubcategoriasVitrine();
         renderizarListaVitrine();
@@ -2001,7 +2037,8 @@
             : '<span class="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-600 px-2 py-0.5 rounded-md">Oculto do site</span>',
           produto.selo_lancamento ? '<span class="text-[10px] font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950 border border-teal-200 dark:border-teal-700/60 px-2 py-0.5 rounded-md">Lançamento</span>' : '',
           produto.selo_destaque ? '<span class="text-[10px] font-bold text-orange-700 dark:text-orange-300 bg-orange-50 dark:bg-orange-950 border border-orange-200 dark:border-orange-700/60 px-2 py-0.5 rounded-md">Destaque</span>' : '',
-          emOferta ? '<span class="text-[10px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950 border border-rose-200 dark:border-rose-700/60 px-2 py-0.5 rounded-md">Oferta</span>' : ''
+          emOferta ? '<span class="text-[10px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950 border border-rose-200 dark:border-rose-700/60 px-2 py-0.5 rounded-md">Oferta</span>' : '',
+          seloReservaHtml(produto.id)
         ].join(' ');
         return '<div class="bg-white dark:bg-zinc-800/90 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-600/70 shadow-sm dark:shadow-md transition-colors">' +
           '<div class="flex gap-3.5">' + foto +
@@ -2346,8 +2383,9 @@
     // seguem o valor delas respeitando o mínimo, e raquete AMA libera
     // até 12x sem juros.
     function ehRaqueteAma(nome) {
-      const n = String(nome || '').toLowerCase();
-      return n.includes('ama') && (n.includes('raquete') || /kronos|medusa|proteo|ivory|athena/.test(n));
+      // Fronteira de palavra: "Amarela" NÃO é a marca AMA.
+      const n = String(nome || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return /\bama\b/.test(n) && (/\braquete\b/.test(n) || /\b(kronos|medusa|proteo|ivory|athena)\b/.test(n));
     }
     function opcoesParcelasFiado(total, nomeProduto) {
       const opcoes = [1];
@@ -2544,7 +2582,11 @@
     }
     function linkWhatsApp(telefone, mensagem) {
       const digitos = String(telefone || '').replace(/\D/g, '');
-      const numero = digitos.length >= 10 ? (digitos.startsWith('55') ? digitos : '55' + digitos) : '';
+      // 10/11 dígitos = DDD + número (DDD pode ser 55!): ganha o 55 do país.
+      // 12/13 dígitos começando com 55 = já tem código do país.
+      let numero = '';
+      if (digitos.length === 10 || digitos.length === 11) numero = '55' + digitos;
+      else if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith('55')) numero = digitos;
       return 'https://wa.me/' + numero + '?text=' + encodeURIComponent(mensagem);
     }
 
